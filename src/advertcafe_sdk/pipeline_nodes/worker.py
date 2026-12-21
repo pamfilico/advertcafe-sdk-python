@@ -1,0 +1,66 @@
+"""The worker that runs this SDK's pipeline nodes: advert.cafe hands it one run per due node (with a token for that
+node), it ticks the node and reports. Many of them may run side by side; each run is one node.
+
+    python -m advertcafe_sdk.pipeline_nodes.worker
+
+    env                       what for
+    ------------------------  ------------------------------------------------------------------------------------
+    JOBS_API_URL, _KEY        read by pamfilico-jobs itself (the lane the runs come from); this file never reads them
+    ADVERTCAFE_API_URL        optional: another advert.cafe, e.g. http://backend:5000 inside the local suite
+    ADVERTCAFE_API_KEY        optional: register the node types at start (runs need no key: each brings its token)
+    SERPER_SERVICE_API_KEY    Serper: places searches through it (srp_…)
+    SERPER_SERVICE_URL        optional: https://api.serper.advert.cafe
+    SERPER_CALLBACK_URL       optional: where the service posts when a batch finishes; default: the same advert.cafe
+                              (ADVERTCAFE_API_URL + /api/v1/webhooks/serper), never another one
+    NODE_WORKER_SLOTS         optional: runs at once (5)
+
+Needs the "nodes" extra: pip install "advertcafe-sdk-python[nodes] @ git+https://github.com/…".
+"""
+from __future__ import annotations
+
+import logging
+import os
+import socket
+
+from advertcafe_sdk import config
+from advertcafe_sdk.client import AdvertcafeApiClient
+from advertcafe_sdk.node_runtime import ExternalNode, NodeRuntime
+from advertcafe_sdk.pipeline_nodes import link_categories, search_group_places, serper_places, source
+
+#: The jobs app advert.cafe's node tasks belong to (core.pipeline.node.ext_…)
+APP = "core"
+SERPER_URL = "https://api.serper.advert.cafe"
+
+
+def env(name: str) -> str:
+    return os.getenv(name, "").strip()
+
+
+def nodes(api_url: str) -> list[ExternalNode]:
+    from serper_sdk import SerperService
+
+    if not env("SERPER_SERVICE_API_KEY"):
+        raise SystemExit("missing environment: SERPER_SERVICE_API_KEY")
+    serper = SerperService(env("SERPER_SERVICE_URL") or SERPER_URL, env("SERPER_SERVICE_API_KEY"))
+    callback_url = env("SERPER_CALLBACK_URL") or serper_places.callback_url_of(api_url)
+    # one pair per kind: Google Places and Google Search
+    return [source.NODE, link_categories.NODE] + [node for kind in ("places", "search")
+                            for node in (search_group_places.node_for(kind), serper_places.node(serper, callback_url, kind))]
+
+
+def main() -> None:
+    from pamfilico_jobs import jobs
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    api_url = env(f"{config.ENV_PREFIX}_API_URL") or config.API_URL
+    runtime = NodeRuntime(nodes(api_url), api_url=api_url)
+    if env(f"{config.ENV_PREFIX}_API_KEY"):
+        registered = runtime.register(AdvertcafeApiClient(env(f"{config.ENV_PREFIX}_API_KEY"), api_url=api_url),
+                                      runner=f"advertcafe-sdk-python pipeline_nodes on {socket.gethostname()}")
+        logging.info("registered node types: %s", registered)
+    logging.info("running tasks: %s", runtime.tasks(jobs))
+    jobs.worker(APP, slots=int(env("NODE_WORKER_SLOTS") or 5), name=f"pipeline-nodes@{socket.gethostname()}").start()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.env
+.env.*
+*.pem
+*.key
+# rc files hold keys; a glob, because a literal rc name would put an internal name in the public copy
+.*rc

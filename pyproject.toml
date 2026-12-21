@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "advertcafe-sdk-python"
+version = "0.1.1"
+description = "Python SDK for advertcafe's API: one key, typed errors, one namespace per backend domain"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Georgios Pamfilis"}]
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.28",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/pamfilico/advertcafe-sdk-python"
+Source = "https://github.com/pamfilico/advertcafe-sdk-python"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+# The pipeline nodes and their worker (advertcafe_sdk.pipeline_nodes), not the SDK itself: Serper: places talks to
+# the Serper service; the worker takes its runs from the jobs system
+nodes = [
+    "serper-sdk-python @ git+https://github.com/pamfilico/serper-sdk-python.git@v0.2.0",
+    "pamfilico-jobs @ git+https://github.com/pamfilico/pamfilico-jobs.git@v0.2.5",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+advertcafe_sdk = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
