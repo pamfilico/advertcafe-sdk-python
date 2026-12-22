@@ -1,0 +1,212 @@
+"""Resolve Google redirects (external): the real site behind each Google redirect that comes in, put in its raw result.
+Input: items (Clean links' "Google redirect"). No output: the real link goes into the raw result in advert.cafe, and
+Clean links sorts it as any link the next time it reads the results. Plain HTTP both ways; core knows nothing about
+the crawl service, the crawl service nothing about core.
+
+    tick(sdk, crawl, node)   one run. Example: {"sent": 950, "replaced": 30, "failed": 2, "again_in": 60}
+    node(crawl)              its ExternalNode (crawl: CrawlService(url, key), from the worker's env)
+
+    a run
+    -------------------------------------------------------------------------------------------------------------------
+    1  answers: for each batch its "sent" items wait on, the crawl service's done / failed works ->
+         done    core puts the real link in the raw result (sdk.serper.<table>.replace_links); item "done"
+         failed  core keeps why on the raw result; item "failed" with the reason
+    2  new items (at most 1,000): each item's raw result, "result_id" in its data, or else found by its search term,
+       page and position (items sorted before they carried result_id; sdk.serper.<table>.found)
+         no raw result (a place read from a lead before results were saved)  item "failed": "no_raw_result"
+         else one batch to google_redirect_resolver, key "<table>:<result_id>" (a redirect is never visited twice)
+           accepted                      item "sent", its note the batch id
+           sent before and done/failed   answered now, as in 1
+           sent before, still running    not recorded: comes in again on a later run
+
+Google refusing (rate limit, captcha) is never a failure: the crawl service puts the work back and pauses for
+30 minutes; the item stays "sent", and the node sends nothing new while 1,000 are on the way.
+
+Each item is recorded in advert.cafe (sdk.nodes.record_items), so the card counts only what really waits. The crawl
+service keeps every work (key, input, result, state, times). No webhook: the node asks. Asks first: it makes Google
+traffic from the machine the crawl service runs on (60 a minute).
+"""
+
+from __future__ import annotations
+
+import json
+
+import requests
+
+from advertcafe_sdk.node_runtime import ExternalNode
+
+PROVIDER = "google_redirect_resolver"
+KIND = "resolve"
+#: Items one run takes (core gives at most 1,000)
+PER_RUN = 1000
+#: Items on the way at most: more wait at the input (Google may have paused the crawl service for 30 minutes)
+MOST_OUT = 1000
+#: Seconds until it looks again while anything is on the way
+SOON = 60
+#: source in the item (Clean links) -> the raw table's path
+TABLES = {"search": "lead-search", "places": "lead-places"}
+
+SPEC = {
+    "key": "ext:resolve_redirects",
+    "title": "Resolve Google redirects (SDK)",
+    "about": "Finds the real site behind each Google redirect and puts it in the search result. Runs outside core.",
+    "help": "Connect Clean links' \"Google redirect\". Each address such as google.com/goto?url=… is opened once; "
+            "the site it leads to replaces it in the saved result.",
+    "icon": "website",
+    "asks_first": True,
+    "inputs": [{"key": "redirects", "label": "Google redirects", "accepts": "item"}],
+    "outputs": [],
+}
+
+
+class CrawlService:
+    """The calls this node makes to the crawl service (crawl_monorepo docs/api.md), with an environment key."""
+
+    def __init__(self, url: str, key: str):
+        self.url, self.headers = url.rstrip("/"), {"Authorization": f"Bearer {key}"}
+
+    def send(self, user_id: str, items: list[dict]) -> dict:
+        """Post one batch (no callback: the node asks) -> {"batch_id": … or None, "refused": [{"key", "reason":
+        "already_submitted", "work_id", "state"}]}."""
+        response = requests.post(f"{self.url}/batches", headers=self.headers, timeout=60,
+                                 json={"user_id": user_id, "provider": PROVIDER, "kind": KIND, "items": items})
+        if response.status_code == 409:                       # every item was sent before
+            return {"batch_id": None, "refused": response.json()["detail"]["refused"]}
+        response.raise_for_status()
+        body = response.json()
+        return {"batch_id": body["batch_id"], "refused": body.get("refused") or []}
+
+    def finished(self, batch_id: str) -> list[dict]:
+        """The batch's done and failed works (key, metadata, state, result, reason)."""
+        works, after = [], None
+        while True:
+            params = {"batch_id": batch_id, "state": "done,failed", "limit": 1000}
+            if after:
+                params["after"] = after
+            response = requests.get(f"{self.url}/works", headers=self.headers, params=params, timeout=60)
+            response.raise_for_status()
+            page = response.json()
+            works += page["works"]
+            after = page.get("next_after")
+            if not after:
+                return works
+
+    def work(self, work_id: str) -> dict:
+        response = requests.get(f"{self.url}/works/{work_id}", headers=self.headers, timeout=60)
+        response.raise_for_status()
+        return response.json()
+
+
+def answer_of(work: dict) -> dict:
+    """A finished work as core's answer for its raw result."""
+    result_id = work["key"].split(":", 1)[1]
+    resolved = (work.get("result") or {}).get("resolved") if work.get("state") == "done" else None
+    if resolved:
+        return {"result_id": result_id, "link": resolved}
+    return {"result_id": result_id, "failed": work.get("reason") or "no_target"}
+
+
+def settle(sdk, node_id: str, finished: list[tuple[str, dict]]) -> dict:
+    """``finished``: (item key, its finished work). The answers into core, then each item recorded done / failed."""
+    counts = {"replaced": 0, "failed": 0}
+    by_table: dict[str, list] = {}
+    for item_key, work in finished:
+        by_table.setdefault(work["key"].split(":", 1)[0], []).append((item_key, answer_of(work)))
+    for path, pairs in by_table.items():
+        table = sdk.serper.lead_search if path == "lead-search" else sdk.serper.lead_places
+        for start in range(0, len(pairs), PER_RUN):
+            chunk = pairs[start:start + PER_RUN]
+            answer = table.replace_links([one for _, one in chunk])
+            counts["replaced"] += answer["replaced"]
+            counts["failed"] += answer["failed"]
+            done = [key for key, one in chunk if "link" in one]
+            sdk.nodes.record_items(node_id, done, "done")
+            for reason in {one["failed"] for _, one in chunk if "failed" in one}:
+                sdk.nodes.record_items(node_id, [key for key, one in chunk if one.get("failed") == reason],
+                                       "failed", reason)
+    return counts
+
+
+def collect(sdk, crawl: CrawlService, node_id: str) -> dict:
+    """Step 1: the answers for the items sent before."""
+    sent = sdk.nodes.recorded_items(node_id, "sent")["items"]
+    waiting = {one["key"] for one in sent}
+    finished = []
+    for batch_id in {one["reason"] for one in sent if one["reason"]}:
+        for work in crawl.finished(batch_id):
+            item_key = (work.get("metadata") or {}).get("item_key")
+            if item_key in waiting:
+                finished.append((item_key, work))
+    return {**settle(sdk, node_id, finished), "still_sent": len(sent) - len(finished)}
+
+
+def path_of(data: dict) -> str:
+    return TABLES.get(data.get("source") or ("search" if data.get("link") and not data.get("cid") else "places"))
+
+
+def result_ids(sdk, items: list[dict]) -> dict:
+    """item key -> its raw result's id: from the item, or found by search term + page + position."""
+    ids, lookup = {}, {}
+    for item in items:
+        data = item["data"] or {}
+        if data.get("result_id"):
+            ids[item["key"]] = data["result_id"]
+        elif data.get("search_term_id"):
+            lookup.setdefault(path_of(data), []).append(item)
+    for path, waiting in lookup.items():
+        table = sdk.serper.lead_search if path == "lead-search" else sdk.serper.lead_places
+        terms = list(dict.fromkeys(item["data"]["search_term_id"] for item in waiting))
+        saved = {}
+        for start in range(0, len(terms), 1000):
+            for term_id, found in table.found(terms[start:start + 1000]).items():
+                for result in found:
+                    saved[(term_id, result.get("page"), result.get("position"))] = result.get("result_id")
+        for item in waiting:
+            data = item["data"]
+            result_id = saved.get((data["search_term_id"], data.get("page"), data.get("position")))
+            if result_id:
+                ids[item["key"]] = result_id
+    return ids
+
+
+def tick(sdk, crawl: CrawlService, node: dict) -> dict:
+    report = collect(sdk, crawl, node["id"])
+    if report["still_sent"] >= MOST_OUT:
+        # the crawl service is behind (or Google paused it): send nothing more until it catches up
+        return {**report, "sent": 0, "no_raw_result": 0, "again_in": SOON}
+    items = sdk.nodes.coming_in(node["id"], limit=PER_RUN)
+    ids = result_ids(sdk, items)
+    no_raw, to_send = [], []
+    for item in items:
+        data = item["data"] or {}
+        path, result_id = path_of(data), ids.get(item["key"])
+        if not result_id:
+            no_raw.append(item["key"])
+            continue
+        to_send.append({"key": f"{path}:{result_id}", "input": {"url": data.get("link")},
+                        "metadata": {"client_id": sdk.client_id, "table": path, "result_id": result_id,
+                                     "item_key": item["key"], "node_id": node["id"]}})
+    if no_raw:
+        sdk.nodes.record_items(node["id"], no_raw, "failed", "no_raw_result")
+    report["no_raw_result"], report["sent"] = len(no_raw), 0
+    if to_send:
+        receipt = crawl.send(sdk.client_id, to_send)
+        refused = {one["key"]: one for one in receipt["refused"]}
+        accepted = [one["metadata"]["item_key"] for one in to_send if one["key"] not in refused]
+        if accepted:
+            sdk.nodes.record_items(node["id"], accepted, "sent", receipt["batch_id"])
+        report["sent"] = len(accepted)
+        finished = []
+        for one in to_send:
+            known = refused.get(one["key"])
+            if known and known.get("reason") == "already_submitted" and known.get("state") in ("done", "failed"):
+                finished.append((one["metadata"]["item_key"], crawl.work(known["work_id"])))
+        answered = settle(sdk, node["id"], finished)
+        report["replaced"] += answered["replaced"]
+        report["failed"] += answered["failed"]
+    busy = report["sent"] or report["still_sent"] or len(items) == PER_RUN
+    return {**report, **({"again_in": SOON} if busy else {})}
+
+
+def node(crawl: CrawlService) -> ExternalNode:
+    return ExternalNode(SPEC, lambda sdk, placed: tick(sdk, crawl, placed))

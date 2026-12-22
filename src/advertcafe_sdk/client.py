@@ -6,6 +6,7 @@ any other server is passed in as `api_url` (or set in ADVERTCAFE_API_URL):
     AdvertcafeApiClient(api_key)                                        # https://api.advert.cafe
     AdvertcafeApiClient(api_key, api_url="http://api.advertcafe.local") # the local suite
     AdvertcafeApiClient.from_env()     # ADVERTCAFE_API_KEY; ADVERTCAFE_API_URL, _CLIENT_ID when set
+    AdvertcafeApiClient.from_rc()      # .advertcaferc (api_key, api_url, client_id), see rc.py
 
     sdk.health()                       # the server answers AND the key is accepted
 """
@@ -14,12 +15,17 @@ from __future__ import annotations
 
 import os
 
-from advertcafe_sdk import config
+from advertcafe_sdk import config, rc
 from advertcafe_sdk.auth import Auth
+from advertcafe_sdk.clients import Clients
+from advertcafe_sdk.content import Content
 from advertcafe_sdk.errors import AdvertcafeError
 from advertcafe_sdk.http import Transport
+from advertcafe_sdk.links import Links
 from advertcafe_sdk.nodes import Nodes
 from advertcafe_sdk.search_terms import SearchTerms
+from advertcafe_sdk.seo import Seo
+from advertcafe_sdk.serper import Serper
 
 
 class AdvertcafeApiClient:
@@ -41,6 +47,16 @@ class AdvertcafeApiClient:
         self.nodes = Nodes(self._transport, client_id)
         #: The search terms of the client's search groups.
         self.search_terms = SearchTerms(self._transport, client_id)
+        #: What Serper searches returned, per raw result table: serper.lead_places, serper.lead_search
+        self.serper = Serper(self._transport, client_id)
+        #: What kind of link a URL is, by advert.cafe's rules: links.kinds()
+        self.links = Links(self._transport, client_id)
+        #: The clients the key's user may work for.
+        self.clients = Clients(self._transport, client_id)
+        #: Audit runs, actions, target searches, the offering.
+        self.seo = Seo(self._transport, client_id)
+        #: Pages written and published in advert.cafe, and the JSON a site renders.
+        self.content = Content(self._transport, client_id)
 
     @property
     def api_url(self) -> str:
@@ -60,6 +76,21 @@ class AdvertcafeApiClient:
         api_url = os.getenv(f"{config.ENV_PREFIX}_API_URL", "").strip() or config.API_URL
         client_id = os.getenv(f"{config.ENV_PREFIX}_CLIENT_ID", "").strip() or None
         return cls(api_key, api_url=api_url, client_id=client_id, **kwargs)
+
+    @classmethod
+    def from_rc(cls, path: str | None = None, *, target: str = "default", **kwargs) -> "AdvertcafeApiClient":
+        """From `.advertcaferc` (``path``, $ADVERTCAFE_CONFIG, ./.advertcaferc, ~/.advertcaferc; see rc.py), with
+        ADVERTCAFE_API_KEY / _API_URL / _CLIENT_ID in the environment winning over the file.
+
+        Raises when no key is found in either.
+        """
+        values = rc.load(path, target)
+        if not values["api_key"]:
+            where = values["path"] or f"no {rc.FILE_NAME} found"
+            raise AdvertcafeError(f"no api_key ({where}): add `api_key: {config.KEY_PREFIX}…` to "
+                                  f"{rc.FILE_NAME} or set {config.ENV_PREFIX}_API_KEY")
+        return cls(values["api_key"], api_url=values["api_url"] or config.API_URL,
+                   client_id=values["client_id"], **kwargs)
 
     def health(self) -> dict:
         """Two calls that prove the SDK can work: `GET /health` (the server answers) and

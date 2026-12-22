@@ -25,11 +25,13 @@ import socket
 from advertcafe_sdk import config
 from advertcafe_sdk.client import AdvertcafeApiClient
 from advertcafe_sdk.node_runtime import ExternalNode, NodeRuntime
-from advertcafe_sdk.pipeline_nodes import link_categories, search_group_places, serper_places, source
+from advertcafe_sdk.pipeline_nodes import (clean_links, link_categories, resolve_redirects, search_group_places,
+                                           serper_places, social_page, source)
 
 #: The jobs app advert.cafe's node tasks belong to (core.pipeline.node.ext_…)
 APP = "core"
 SERPER_URL = "https://api.serper.advert.cafe"
+CRAWL_URL = "https://api.crawl.advert.cafe"
 
 
 def env(name: str) -> str:
@@ -44,8 +46,13 @@ def nodes(api_url: str) -> list[ExternalNode]:
     serper = SerperService(env("SERPER_SERVICE_URL") or SERPER_URL, env("SERPER_SERVICE_API_KEY"))
     callback_url = env("SERPER_CALLBACK_URL") or serper_places.callback_url_of(api_url)
     # one pair per kind: Google Places and Google Search
-    return [source.NODE, link_categories.NODE] + [node for kind in ("places", "search")
+    found = [source.NODE, link_categories.NODE, clean_links.NODE, social_page.NODE] + [node for kind in ("places", "search")
                             for node in (search_group_places.node_for(kind), serper_places.node(serper, callback_url, kind))]
+    # Resolve Google redirects calls the crawl service: only with its key (CRAWL_SERVICE_URL, CRAWL_SERVICE_API_KEY)
+    if env("CRAWL_SERVICE_API_KEY"):
+        crawl = resolve_redirects.CrawlService(env("CRAWL_SERVICE_URL") or CRAWL_URL, env("CRAWL_SERVICE_API_KEY"))
+        found.append(resolve_redirects.node(crawl))
+    return found
 
 
 def main() -> None:

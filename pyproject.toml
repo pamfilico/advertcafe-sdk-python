@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "advertcafe-sdk-python"
-version = "0.1.1"
+version = "0.1.2"
 description = "Python SDK for advertcafe's API: one key, typed errors, one namespace per backend domain"
 readme = "README.md"
 license = {text = "MIT"}
@@ -25,6 +25,10 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Typing :: Typed",
 ]
+
+[project.scripts]
+# The `advertcafe` command: content pull/status, actions list/check, with the key from .advertcaferc
+advertcafe = "advertcafe_sdk.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/pamfilico/advertcafe-sdk-python"

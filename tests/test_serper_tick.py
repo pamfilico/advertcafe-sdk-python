@@ -6,7 +6,7 @@ Test list: test_pipeline_nodes-todo.md (done).
     1. it sends only what came in, one service key per term       batches.create items keyed work_key(term)
     2. a key the service already has is not a failure             refused "already_submitted" -> "sent"
     3. a term with no country code fails without being sent       "failed", never in a batch
-    4. collect: done -> results saved, "done"; failed or          save_results + record "done"; record "failed"
+    4. collect: done -> results saved, "done"; failed or          serper.lead_places.save + record "done"; "failed"
        unknown at the service -> "failed"
     5. a term still at the service stays "sent"                    nothing recorded, again_in while waiting
     6. the search group looks again soon while busy, rarely       again_in SOON / LOOK_AGAIN
@@ -49,8 +49,23 @@ class FakeSdk:
                     kept.remove(term_id)
             self.records[state].append(term_id)
 
-    def save_results(self, term_id, results, kind):
-        self.saved[term_id] = (kind, results)
+    @property
+    def serper(self):
+        return FakeSerperResults(self)
+
+
+class FakeSerperResults:
+    """sdk.serper: lead_places / lead_search, each saving into the fake's ``saved`` with its kind."""
+    def __init__(self, sdk):
+        self.lead_places, self.lead_search = FakeTable(sdk, "places"), FakeTable(sdk, "search")
+
+
+class FakeTable:
+    def __init__(self, sdk, kind):
+        self.sdk, self.kind = sdk, kind
+
+    def save(self, term_id, results):
+        self.sdk.saved[term_id] = (self.kind, results)
 
 
 class FakeSerper:

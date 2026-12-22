@@ -105,7 +105,11 @@ def tick(sdk, node: dict, kind: str = KIND) -> dict:
 
 def give_places(sdk, node: dict, handed: list[str], before: list[str], kind: str = KIND) -> dict:
     """What the searched terms not given yet found (places, or Google results), added to its found output; each term
-    then recorded "placed" (this node handed it) or "reused" (searched before this node)."""
+    then recorded "placed" (this node handed it) or "reused" (searched before this node).
+
+    Each item carries the saved result it came from: "result_id" (its row in advert.cafe's lead places / lead search
+    results) and "dedup_key", what a dedup step groups by (None for a Google redirect: never deduped). A result read
+    from a lead (searched before results were saved as they came) has neither: both None."""
     terms = handed + before
     counts = {"terms": len(terms), "places": 0}
     if not terms:
@@ -114,7 +118,8 @@ def give_places(sdk, node: dict, handed: list[str], before: list[str], kind: str
     items = []
     for term_id in terms:
         for place in (found.get(term_id) or {}).get("places") or []:
-            items.append({"key": item_key(term_id, place), "data": {**place, "search_term_id": term_id}})
+            raw = {"result_id": place.get("result_id"), "dedup_key": place.get("dedup_key")}
+            items.append({"key": item_key(term_id, place), "data": {**place, **raw, "search_term_id": term_id}})
     for start in range(0, len(items), 1000):
         sdk.nodes.add_items(node["id"], KINDS[kind]["found"], items[start:start + 1000])
     if handed:

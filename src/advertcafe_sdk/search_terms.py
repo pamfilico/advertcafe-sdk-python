@@ -9,7 +9,7 @@ The same lists core's own "Search group: places" node saves (core: lib/search_gr
 
 from __future__ import annotations
 
-from advertcafe_sdk.namespace import Namespace, seg
+from advertcafe_sdk.namespace import Namespace
 
 
 class SearchTerms(Namespace):
@@ -28,9 +28,4 @@ class SearchTerms(Namespace):
         "position", "lead_id", …}]}}. Spends nothing."""
         return self._t.post(f"/sdk/clients/{self._client(client)}/search-terms/found", {"ids": ids, "kind": kind})
 
-    def save_results(self, term_id: str, results: list[dict], kind: str = "places", *,
-                     client: str | None = None) -> dict:
-        """Save what one term's search returned, as it came (each with its "page" and "position"; no dedup):
-        {"saved": 20, "already": 0}. "already": rows saved before (a retry), kept once."""
-        return self._t.post(f"/sdk/clients/{self._client(client)}/search-terms/{seg(term_id)}/results",
-                            {"kind": kind, "results": results})
+    # Saving a search's results: sdk.serper.lead_places.save / sdk.serper.lead_search.save (serper.py)

@@ -51,6 +51,18 @@ class Nodes(Namespace):
     def record_terms(self, node_id: str, ids: list[str], state: str, *, client: str | None = None) -> dict:
         return self._t.put(f"{self._node(node_id, client)}/terms", {"ids": ids, "state": state})
 
+    def record_items(self, node_id: str, keys: list[str], state: str, reason: str | None = None, *,
+                     client: str | None = None) -> dict:
+        """A node that takes items says what it did with them: "sent", "done" or "failed", with a note (``reason``:
+        why it failed, or what a sent one waits on). A recorded item never comes in again. At most 1,000 keys."""
+        return self._t.put(f"{self._node(node_id, client)}/item-records",
+                           {"keys": keys, "state": state, "reason": reason})
+
+    def recorded_items(self, node_id: str, state: str = "sent", limit: int = 1000, *,
+                       client: str | None = None) -> dict:
+        """-> {"items": [{"key", "reason"}] oldest first, "counts": {"sent", "done", "failed"}}"""
+        return self._t.get(f"{self._node(node_id, client)}/item-records?state={seg(state)}&limit={int(limit)}")
+
     def replace_terms(self, node_id: str, output: str, ids: list[str], *, client: str | None = None) -> dict:
         return self._t.put(f"{self._node(node_id, client)}/outputs/{seg(output)}/terms", {"ids": ids})
 

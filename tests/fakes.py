@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from advertcafe_sdk import AdvertcafeApiClient
 from advertcafe_sdk.http import Transport
+from advertcafe_sdk.namespace import Namespace
 
 NOT_JSON = object()
 
@@ -46,5 +47,13 @@ def sdk_with(responses, *, client_id="client-42", retries=1, **transport_kwargs)
     transport = Transport("https://api.example.test", "key-123", retries=retries, session=session,
                           **transport_kwargs)
     sdk._transport = transport
-    sdk.auth._t = transport
+    _rewire(sdk, transport)
     return sdk, session
+
+
+def _rewire(obj, transport):
+    """Every namespace (and the parts hanging off one, like sdk.seo.actions) talks to the fake transport."""
+    for value in vars(obj).values():
+        if isinstance(value, Namespace):
+            value._t = transport
+            _rewire(value, transport)

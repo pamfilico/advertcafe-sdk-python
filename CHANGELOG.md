@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- `sdk.seo`: `audit_runs.create/list/get`, `actions.list/add/set_status` (the server's `/suggestions`),
+  `keywords.list/import_rows`, `offering.get/put`.
+- `sdk.content`: `pages.list/get`, `delivery`, `results`, and the public `public_pages`, `public_page`, `export`.
+- `sdk.clients.list()` (the plain list, used to turn a client's name into its id).
+- `AdvertcafeApiClient.from_rc()`: the key from `.advertcaferc` (`--config`, `$ADVERTCAFE_CONFIG`, `./`, `~/`);
+  `advertcafe_sdk.rc`.
+- The `advertcafe` command: `content pull`, `content status`, `actions list`, `actions check`. No new dependency
+  (argparse).
+
 ## 0.1.1
 
 - The first release on GitHub (0.1.0 was tagged but never published: its CI tested without the

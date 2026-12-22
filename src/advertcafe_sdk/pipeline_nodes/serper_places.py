@@ -1,6 +1,6 @@
 """Serper: places (external). A job: searches on Google Places, through the Serper service (serper-sdk-python),
 exactly the search terms it is given, as deep as each says ("with": {"pages": "5"}), and saves what came back to
-advert.cafe as it came (sdk.search_terms.save_results: no dedup, no lead). No settings and no outputs: what to search,
+advert.cafe as it came (sdk.serper.lead_places / lead_search .save: no dedup, no lead). No settings and no outputs: what to search,
 how many and how deep is decided by the node before it (Search group: places).
 
     SPEC        one search-term input; asks first (it spends)
@@ -80,7 +80,7 @@ def collect(sdk, serper, node: dict, kind: str = KIND) -> dict:
         state = (work or {}).get("state")
         if state == "done":
             results = ((work.get("result") or {}).get("results")) or []
-            sdk.search_terms.save_results(term_id, results, kind=kind)
+            results_table(sdk, kind).save(term_id, results)
             sdk.nodes.record_terms(node["id"], [term_id], "done")
             counts["done"] += 1
             counts["results"] += len(results)
@@ -123,6 +123,11 @@ def send(sdk, serper, node: dict, terms: list[dict], callback_url: str, kind: st
     if failed:
         sdk.nodes.record_terms(node["id"], failed, "failed")
     return {"sent": len(sent), "failed": len(failed) + len(no_country)}
+
+
+def results_table(sdk, kind: str):
+    """Where a lead search's results are saved in advert.cafe: sdk.serper.lead_places or sdk.serper.lead_search."""
+    return sdk.serper.lead_places if kind == "places" else sdk.serper.lead_search
 
 
 def pages_of(term: dict) -> int:
