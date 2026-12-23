@@ -96,7 +96,8 @@ def tick(sdk, node: dict) -> dict:
         to.setdefault(output, []).append({"key": item["key"],
                                           "data": {**data, "source": source, "link": link, "link_kind": kind}})
     for output, sorted_items in to.items():
-        sdk.nodes.add_items(node["id"], output, sorted_items)
+        # moves: an item sorted again (its Google redirect was resolved) leaves the output it was at before
+        sdk.nodes.add_items(node["id"], output, sorted_items, moves=True)
     counts = {output: len(sorted_items) for output, sorted_items in to.items()}
     return {"sorted": len(items), "outputs": counts, **({"again_in": SOON} if len(items) == PER_RUN else {})}
 

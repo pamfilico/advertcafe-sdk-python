@@ -1,6 +1,7 @@
 """Resolve Google redirects (external): the real site behind each Google redirect that comes in, put in its raw result.
-Input: items (Clean links' "Google redirect"). No output: the real link goes into the raw result in advert.cafe, and
-Clean links sorts it as any link the next time it reads the results. Plain HTTP both ways; core knows nothing about
+Input: items (Clean links' "Google redirect"). No output: the real link goes into the raw result in advert.cafe and
+into the item it was made from (by item key), so Clean links takes that item again and moves it out of "Google
+redirect" to where its link belongs. Plain HTTP both ways; core knows nothing about
 the crawl service, the crawl service nothing about core.
 
     tick(sdk, crawl, node)   one run. Example: {"sent": 950, "replaced": 30, "failed": 2, "again_in": 60}
@@ -111,7 +112,8 @@ def settle(sdk, node_id: str, finished: list[tuple[str, dict]]) -> dict:
     counts = {"replaced": 0, "failed": 0}
     by_table: dict[str, list] = {}
     for item_key, work in finished:
-        by_table.setdefault(work["key"].split(":", 1)[0], []).append((item_key, answer_of(work)))
+        # item_key: core gives the real link to that item too, so Clean links sorts it again
+        by_table.setdefault(work["key"].split(":", 1)[0], []).append((item_key, {**answer_of(work), "item_key": item_key}))
     for path, pairs in by_table.items():
         table = sdk.serper.lead_search if path == "lead-search" else sdk.serper.lead_places
         for start in range(0, len(pairs), PER_RUN):

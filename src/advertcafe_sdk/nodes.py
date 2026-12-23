@@ -86,8 +86,12 @@ class Nodes(Namespace):
         by advert.cafe at its lead output ``output``, in one query next to the data. Returns {output: count}."""
         return self._t.post(f"{self._node(node_id, client)}/source-leads", {"output": output})
 
-    def add_items(self, node_id: str, output: str, items: list[dict], *, client: str | None = None) -> dict:
-        return self._t.post(f"{self._node(node_id, client)}/outputs/{seg(output)}/items", {"items": items})
+    def add_items(self, node_id: str, output: str, items: list[dict], moves: bool = False, *,
+                  client: str | None = None) -> dict:
+        """Items at an output; a key already there gets the new data. ``moves``: each item leaves the node's other
+        outputs (a sort node, such as Clean links, sorting an item again after its link was resolved)."""
+        body = {"items": items, **({"moves": True} if moves else {})}
+        return self._t.post(f"{self._node(node_id, client)}/outputs/{seg(output)}/items", body)
 
     def outputs(self, node_id: str, *, client: str | None = None) -> dict:
         """The node, each output's label, carries and count, and ``total`` (the outputs' sum when they split one set,

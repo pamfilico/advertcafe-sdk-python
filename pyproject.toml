@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "advertcafe-sdk-python"
-version = "0.1.2"
+version = "0.1.3"
 description = "Python SDK for advertcafe's API: one key, typed errors, one namespace per backend domain"
 readme = "README.md"
 license = {text = "MIT"}
