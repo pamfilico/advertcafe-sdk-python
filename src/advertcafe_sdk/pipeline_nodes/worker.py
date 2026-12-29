@@ -13,6 +13,8 @@ node), it ticks the node and reports. Many of them may run side by side; each ru
     SERPER_CALLBACK_URL       optional: where the service posts when a batch finishes; default: the same advert.cafe
                               (ADVERTCAFE_API_URL + /api/v1/webhooks/serper), never another one
     NODE_WORKER_SLOTS         optional: runs at once (5)
+    SENTRY_DSN                optional: logged errors and failed runs go to this Sentry project; empty: off
+    SENTRY_ENVIRONMENT        optional: the tag on them ("local")
 
 Needs the "nodes" extra: pip install "advertcafe-sdk-python[nodes] @ git+https://github.com/…".
 """
@@ -21,6 +23,7 @@ from __future__ import annotations
 import logging
 import os
 import socket
+import time
 
 from advertcafe_sdk import config
 from advertcafe_sdk.client import AdvertcafeApiClient
@@ -62,7 +65,35 @@ def nodes(api_url: str) -> list[ExternalNode]:
     return found
 
 
+SAME_ERROR_EVERY = 3600      # seconds
+_last_sent: dict[tuple, float] = {}
+
+
+def once_an_hour(event: dict, hint: dict) -> dict | None:
+    """A logged error goes out once an hour per kind: the worker logs through its loop."""
+    if not event.get("logger"):
+        return event
+    kind = (event["logger"], (event.get("logentry") or {}).get("message"))
+    if time.monotonic() - _last_sent.get(kind, -SAME_ERROR_EVERY) < SAME_ERROR_EVERY:
+        return None
+    _last_sent[kind] = time.monotonic()
+    return event
+
+
+def start_sentry() -> bool:
+    """False: no SENTRY_DSN, off. Failed runs are sent by pamfilico-jobs itself once Sentry is started."""
+    if not env("SENTRY_DSN"):
+        return False
+    import sentry_sdk
+    from sentry_sdk.integrations.logging import LoggingIntegration
+
+    sentry_sdk.init(dsn=env("SENTRY_DSN"), environment=env("SENTRY_ENVIRONMENT") or "local", before_send=once_an_hour,
+                    integrations=[LoggingIntegration(event_level=logging.ERROR)], ignore_errors=[KeyboardInterrupt])
+    return True
+
+
 def main() -> None:
+    start_sentry()
     from pamfilico_jobs import jobs
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")

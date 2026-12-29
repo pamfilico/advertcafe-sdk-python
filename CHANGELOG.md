@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- `sdk.pipelines.status(pipeline_id)`: every node of a canvas, working or stuck, and why.
+- The pipeline nodes worker sends logged errors and failed runs to Sentry when `SENTRY_DSN` is set.
+- The `nodes` extra: serper-sdk-python v0.3.0, pamfilico-jobs v0.3.0, sentry-sdk.
+
 ## 0.2.0
 
 - A tick may answer `{"switched_off": why}`: the node goes off and its card says why; `sdk.nodes.ran(switch_off=True)`.

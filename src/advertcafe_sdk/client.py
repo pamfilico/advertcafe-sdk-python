@@ -25,6 +25,7 @@ from advertcafe_sdk.http import Transport
 from advertcafe_sdk.leads import Leads
 from advertcafe_sdk.links import Links
 from advertcafe_sdk.nodes import Nodes
+from advertcafe_sdk.pipelines import Pipelines
 from advertcafe_sdk.search_terms import SearchTerms
 from advertcafe_sdk.seo import Seo
 from advertcafe_sdk.serper import Serper
@@ -47,6 +48,8 @@ class AdvertcafeApiClient:
         self.auth = Auth(self._transport, client_id)
         #: External pipeline nodes: register types, read what comes in, write outputs.
         self.nodes = Nodes(self._transport, client_id)
+        #: Is every node of a canvas working, or stuck, and why: pipelines.status(pipeline_id)
+        self.pipelines = Pipelines(self._transport, client_id)
         #: The search terms of the client's search groups.
         self.search_terms = SearchTerms(self._transport, client_id)
         #: What Serper searches returned, per raw result table: serper.lead_places, serper.lead_search
