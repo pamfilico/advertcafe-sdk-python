@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Resolve Google redirects: an item is matched to its own place (its Google Maps id), never by its position; every item
+  of one result gets the answer; an item its finished batch never named comes in again.
+- `sdk.nodes.forget_items(node_id, state, reason)`.
+
 ## 0.3.0
 
 - `sdk.pipelines.status(pipeline_id)`: every node of a canvas, working or stuck, and why.

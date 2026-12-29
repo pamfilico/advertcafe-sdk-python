@@ -65,6 +65,11 @@ class Nodes(Namespace):
         """-> {"items": [{"key", "reason"}] oldest first, "counts": {"sent", "done", "failed"}}"""
         return self._t.get(f"{self._node(node_id, client)}/item-records?state={seg(state)}&limit={int(limit)}")
 
+    def forget_items(self, node_id: str, state: str, reason: str | None = None, *, client: str | None = None) -> dict:
+        """The node's records in ``state`` (with that ``reason``) removed, so those items come in again.
+        -> {"forgotten": 108}"""
+        return self._t.post(f"{self._node(node_id, client)}/item-records/forget", {"state": state, "reason": reason})
+
     def replace_terms(self, node_id: str, output: str, ids: list[str], *, client: str | None = None) -> dict:
         return self._t.put(f"{self._node(node_id, client)}/outputs/{seg(output)}/terms", {"ids": ids})
 
