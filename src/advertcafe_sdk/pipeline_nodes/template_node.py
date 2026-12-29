@@ -38,6 +38,7 @@ SOON = 60
 SPEC = {
     "key": "ext:template",
     "title": "Template (SDK)",
+    "scope": ["leads", "competitors"],        # the pipelines whose toolbox offers it
     "about": "One line in product words: what it does with what comes in.",
     # "asks_first": True,                     # it spends or deletes: placed switched off
     "inputs": [{"key": "terms", "label": "Search terms", "accepts": "search_term"}],

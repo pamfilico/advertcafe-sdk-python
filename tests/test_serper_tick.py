@@ -70,11 +70,17 @@ class FakeTable:
 
 class FakeSerper:
     """The Serper service: works by key, and batches it accepts or refuses."""
-    def __init__(self, works=None, refuse=None):
-        self.works, self.batches = self, self
+    def __init__(self, works=None, refuse=None, balance=100):
+        self.works, self.batches, self.providers = self, self, self
+        self.balance = balance
         self._works = works or {}
         self._refuse = refuse or {}
         self.sent = []
+
+    def credits(self):
+        if self.balance is None:
+            raise SerperServiceError("could not be asked", status=502)
+        return {"balance": self.balance}
 
     def by_key(self, key):
         return self._works.get(key)
@@ -131,23 +137,6 @@ def test_a_term_still_at_the_service_stays_sent_and_it_looks_again():
     assert sdk.records["sent"] == ["a"] and answer["again_in"] == serper_places.SOON
 
 
-def test_the_search_group_looks_again_soon_while_busy_rarely_when_idle():
-    class Split:
-        def __init__(self, now, more):
-            self.nodes = self.search_terms = self
-            self.answer = {"now": now, "new": 0, "remaining": 0, "completed": 0,
-                           "to_give": {"handed": [], "before": []}, "more_to_give": more}
-
-        def search_group_batch(self, node_id, **asked):
-            return self.answer
-
-    busy = search_group_places.tick(Split(now=25, more=False), {"id": "n1", "settings": {}})
-    idle = search_group_places.tick(Split(now=0, more=False), {"id": "n1", "settings": {}})
-    giving = search_group_places.tick(Split(now=0, more=True), {"id": "n1", "settings": {}})
-    assert busy["again_in"] == giving["again_in"] == search_group_places.SOON
-    assert idle["again_in"] == search_group_places.LOOK_AGAIN
-
-
 def test_the_search_group_gives_what_was_found_and_records_placed_and_reused():
     class Giving:
         def __init__(self):
@@ -169,3 +158,15 @@ def test_the_search_group_gives_what_was_found_and_records_placed_and_reused():
     assert sdk.added == [("places", ["h1:9", "b1:9", "b1:7"])]  # the same place from two terms is two items
     assert sdk.recorded == {"placed": ["h1"], "reused": ["b1"]}
     assert counts == {"terms": 2, "places": 3}
+
+
+def test_with_no_credits_nothing_is_sent_and_the_node_goes_off():
+    sdk, serper = FakeSdk(coming_in=[term("a")]), FakeSerper(balance=0)
+    assert "no credits left" in tick(sdk, serper)["switched_off"]
+    assert serper.sent == [] and sdk.records["failed"] == []
+
+
+def test_a_balance_nobody_can_say_does_not_stop_it():
+    sdk, serper = FakeSdk(coming_in=[term("a")]), FakeSerper(balance=None)
+    tick(sdk, serper)
+    assert sdk.records["sent"] == ["a"]

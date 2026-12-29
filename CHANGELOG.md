@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
+- A tick may answer `{"switched_off": why}`: the node goes off and its card says why; `sdk.nodes.ran(switch_off=True)`.
+  The Serper nodes do it when Serper has no credits left, the AI nodes when OpenAI has none.
+- Lead snippet score (`ext:lead_snippet_score`), Score threshold for leads (`ext:score_threshold`) and for raw results
+  (`ext:result_score_threshold`); `rules.score`, `rules.data`, `sdk.nodes.score_leads_coming_in`; `sdk.nodes.sort` without
+  `otherwise` leaves the rest waiting.
+- Competitor snippet score (`ext:competitor_snippet_score`); `sdk.nodes.snippet_scores(signal="competitor_snippet")`.
+- `sdk.serper.competitor_places` / `competitor_search` (`save`, `found`), and four nodes for competitor pipelines:
+  Search group and Serper, each for places and search (`ext:search_group_competitor_…`, `ext:serper_competitor_…`).
+- Pipeline nodes: every spec says its `scope`, the pipelines that offer it (`leads`, `competitors`).
 - `sdk.seo`: `audit_runs.create/list/get`, `actions.list/add/set_status` (the server's `/suggestions`),
   `keywords.list/import_rows`, `offering.get/put`.
 - `sdk.content`: `pages.list/get`, `delivery`, `results`, and the public `public_pages`, `public_page`, `export`.

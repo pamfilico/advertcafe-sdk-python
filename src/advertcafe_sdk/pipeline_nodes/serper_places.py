@@ -13,6 +13,7 @@ how many and how deep is decided by the node before it (Search group: places).
     terms "sent" (on the way at the service)    asks the service for each: done -> its results saved to
                                                 advert.cafe, term "done"; failed / unknown -> "failed";
                                                 still running -> waits
+    Serper has no credits left                  sends nothing and switches itself off (serper_credits.py)
     terms at its input                          sends up to SEND_PER_RUN, each "pages" deep, term "sent"
     a term with no country code (gl)            "failed" without sending: never search the whole world
     a term with no "pages" given                1 page (the cheapest), never more
@@ -24,6 +25,7 @@ Zero risk of paying twice: advert.cafe never hands it a term already searched fo
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.serper_credits import why_serper_cannot_search
 
 KIND = "places"
 #: Where, on the advert.cafe the node works for, the service posts when a batch finishes. The service requires one;
@@ -49,6 +51,7 @@ def spec_for(kind: str) -> dict:
     return {
         "key": f"ext:serper_{kind}",
         "title": f"Serper: {kind} (SDK)",
+        "scope": ["leads", "competitors"],
         "about": f"Searches the search terms it is given on {KINDS[kind]} (our Serper service), as deep as each says, "
                  "and saves what came back to advert.cafe, as it came. Decides nothing. Runs outside core.",
         "asks_first": True,
@@ -67,6 +70,9 @@ def tick(sdk, serper, node: dict, callback_url: str, kind: str = KIND) -> dict:
         return {"skipped": "switched off"}
     collected = collect(sdk, serper, node, kind)
     terms = sdk.nodes.coming_in(node["id"], limit=SEND_PER_RUN)
+    refused = why_serper_cannot_search(serper) if terms or collected["waiting"] else None
+    if refused:
+        return {"collected": collected, "switched_off": refused}
     sent = send(sdk, serper, node, terms, callback_url, kind)
     busy = collected["waiting"] or sent["sent"] or len(terms) == SEND_PER_RUN
     return {"collected": collected, "sent": sent, **({"again_in": SOON} if busy else {})}

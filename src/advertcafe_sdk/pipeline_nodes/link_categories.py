@@ -45,6 +45,7 @@ OTHERWISE = "no_website"
 SPEC = {
     "key": "ext:link_categories",
     "title": "Link categories (SDK)",
+    "scope": ["leads", "competitors"],
     "about": "What kind of link does the lead have? Runs outside core.",
     "icon": "own_website",
     "inputs": [{"key": "leads", "label": "Leads", "accepts": "lead"}],

@@ -16,6 +16,8 @@ reads JOBS_API_URL / JOBS_API_KEY itself) and starts its worker. Knows one adver
     returns {"…": …, "again_in": 60}              reports the run; the node runs again in 60 s (more to do)
     returns without again_in                      reports the run; the node runs again at the heartbeat (an hour),
                                                   or sooner when something it reads changes
+    returns {"switched_off": "no credits left"}    reports that as the card's error and switches the node off, until a
+                                                  person switches it on again (it cannot go on by itself)
     raises                                        reports the error on the node's card, then raises (the run fails)
 """
 
@@ -75,6 +77,10 @@ class NodeRuntime:
                 pass
             raise
         again_in = result.pop("again_in", None)
+        why_off = result.get("switched_off")
+        if why_off:
+            sdk.nodes.ran(node["id"], error=why_off, switch_off=True)
+            return {**result, "again_in": None}
         sdk.nodes.ran(node["id"], error=None, again_in=again_in)
         return {**result, "again_in": again_in}
 

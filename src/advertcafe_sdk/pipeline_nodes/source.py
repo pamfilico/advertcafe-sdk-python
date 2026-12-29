@@ -26,6 +26,7 @@ LOOK_AGAIN = 600
 SPEC = {
     "key": "ext:source",
     "title": "Source (SDK)",
+    "scope": ["leads", "competitors"],
     "about": "Where the leads come from. Runs outside core.",
     "icon": "source",
     "inputs": [],

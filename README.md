@@ -210,7 +210,7 @@ scripts/new-node owner_check --kind read --into <core>/backends/core/app/lib/pip
 3. **The SDK lacks a method?** Add it here, all in one change: `nodes/backend.py` (protocol),
    `nodes/facade.py`, `nodes/fake.py`, a test. Then core implements it in `app/lib/sdk/backend.py`.
    In the suite's dev stack this checkout (`~/Programming/advertcafe/advertcafe-sdk-python`, beside
-   `advertcafe_monorepo/`) is mounted and installed editable, so both edits are live at once; no
+   advert.cafe's core checkout) is mounted and installed editable, so both edits are live at once; no
    release to try it.
 4. Before core's change is pushed: tag this repo (`vX.Y.Z`, CHANGELOG), raise core's pin.
 

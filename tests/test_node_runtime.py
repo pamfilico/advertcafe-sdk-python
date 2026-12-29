@@ -14,8 +14,8 @@ class FakeNodes:
             raise RuntimeError("No such external node.")
         return {"id": node_id, "type": "ext:test"}
 
-    def ran(self, node_id, error=None, again_in=None):
-        self.reports.append((node_id, error, again_in))
+    def ran(self, node_id, error=None, again_in=None, switch_off=False):
+        self.reports.append((node_id, error, again_in, "off") if switch_off else (node_id, error, again_in))
 
 
 @pytest.fixture
@@ -48,3 +48,9 @@ def test_a_failing_tick_is_reported_and_retried_soon(nodes):
 def test_a_good_tick_reports_no_error(nodes):
     NodeRuntime([ExternalNode({"key": "ext:test"}, lambda sdk, node: {"again_in": 45})]).handle(RUN)
     assert nodes.reports == [("n1", None, 45)]
+
+
+def test_a_tick_that_cannot_go_on_switches_the_node_off_and_says_why(nodes):
+    tick = ExternalNode({"key": "ext:test"}, lambda sdk, node: {"switched_off": "no credits left", "again_in": 45})
+    assert NodeRuntime([tick]).handle(RUN)["again_in"] is None
+    assert nodes.reports == [("n1", "no credits left", None, "off")]

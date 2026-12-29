@@ -1,64 +1,74 @@
-"""Social page (external): which page each social link belongs to. Placed after Clean links → Social page. A post's
-link names its page (facebook.com/NovasolGlobal/posts/… is on facebook.com/novasolglobal); the item goes on with
-"social_page" added ("page" is already Serper's results page, kept). Nothing is visited, merged or spent: two posts
-of one page both come out with the same "social_page".
+"""Social page (external): which platform each social link is on. Placed after Clean links → Social page. Each item
+goes on as it came, at its platform's output; its "link_kind" is the platform Clean links found (else the link is read
+again with advert.cafe's rules, sdk.links.kinds()). Nothing is visited, merged or spent. What kind of page it is (the
+page itself, a post, no page in the link) is the next node's question: Facebook breakdown, Instagram breakdown
+(social_breakdown.py). Owner, 2026-12-24: "social page should break down into facebook instagram etc... THEN add
+another 2 nodes maybe instagram breakdown and facebook breakdown".
 
-    tick(sdk, node)   one run. Example: {"sorted": 304, "outputs": {"page": 120, "post": 170, "no_page": 14}}
+    tick(sdk, node)   one run. Example: {"sorted": 32, "outputs": {"facebook": 25, "instagram": 6, "other": 1}}
     NODE              SPEC + tick, for NodeRuntime
 
-    the link                                                   social_page                   at
-    ---------------------------------------------------------  ----------------------------  ---------------------
-    facebook.com/avaxrentacar (the page itself)                facebook.com/avaxrentacar     "Page"
-    facebook.com/NovasolGlobal/posts/your-2025-…/102…/          facebook.com/novasolglobal    "Post on a page"
-    facebook.com/photo.php?fbid=1, a video, a share link       (none)                        "No page in the link"
-
-The rule is advert.cafe's (sdk.links.social_pages(), core lib/signals/social_page.py): never copied here.
+    the link                                       at
+    ---------------------------------------------  -------------------------------
+    facebook.com/avaxrentacar, a post, a photo     "Facebook"
+    instagram.com/split.cars, a post, a reel       "Instagram"
+    tiktok.com/@splitcars                          "TikTok"
+    linkedin.com/company/…                         "LinkedIn"
+    youtube.com/@…                                 "YouTube"
+    x.com/…, twitter.com/…                         "X (Twitter)"
+    linktr.ee, wa.me, t.me, anything else          "Other social"
 """
 
 from __future__ import annotations
 
+from advertcafe_sdk.links import kind_of
 from advertcafe_sdk.node_runtime import ExternalNode
 
-#: Items per run (advert.cafe gives at most 1,000 a call, and reads at most 1,000 links a call)
+#: Items per run (advert.cafe gives at most 1,000 a call)
 PER_RUN = 1000
 #: Seconds until it looks again while items are still waiting
 SOON = 60
+#: The platforms with an output of their own (core lib/signals/website_kind.py SOCIAL_KINDS); the rest: "other"
+PLATFORMS = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "linkedin": "LinkedIn",
+             "youtube": "YouTube", "x_twitter": "X (Twitter)"}
 
 SPEC = {
     "key": "ext:social_page",
     "title": "Social page (SDK)",
-    "about": "Which page is each social link on? A post's link names its page. Nothing is opened. Runs outside core.",
+    "scope": ["leads", "competitors"],
+    "about": "Which platform is each social link on? Facebook, Instagram, TikTok … Nothing is opened. Runs outside "
+             "core.",
+    "help": "Connect Clean links' \"Social page\". Then Facebook breakdown or Instagram breakdown says which links are "
+            "the page itself and which are posts.",
     "icon": "social",
-    "inputs": [{"key": "links", "label": "Social links", "accepts": "item"}],
+    # holds only what is fed into it: an item no line brings any more leaves its outputs (core, after each run)
+    "inputs": [{"key": "links", "label": "Social links", "accepts": "item", "holds_only_what_comes_in": True}],
     "outputs": [
-        {"key": "page", "label": "Page", "carries": "item",
-         "help": "The link is the page itself, such as facebook.com/avaxrentacar."},
-        {"key": "post", "label": "Post on a page", "carries": "item",
-         "help": "A post, such as facebook.com/NovasolGlobal/posts/… : it goes on with its page, "
-                 "facebook.com/novasolglobal."},
-        {"key": "no_page", "label": "No page in the link", "carries": "item",
-         "help": "A photo, a video or a share link that does not name a page, such as facebook.com/photo.php?fbid=…"},
+        *[{"key": key, "label": label, "carries": "item", "help": f"Links on {label}."}
+          for key, label in PLATFORMS.items()],
+        {"key": "other", "label": "Other social", "carries": "item",
+         "help": "Linktree, WhatsApp, Telegram and any other social link, such as linktr.ee/splitcars."},
     ],
 }
 
 
-def output_of(found: dict) -> str:
-    if not found.get("page"):
-        return "no_page"
-    return "page" if found.get("is_page") else "post"
+def output_of(platform: str) -> str:
+    return platform if platform in PLATFORMS else "other"
 
 
 def tick(sdk, node: dict) -> dict:
     items = sdk.nodes.coming_in(node["id"], limit=PER_RUN)
     if not items:
         return {"sorted": 0}
-    links = sorted({str((item["data"] or {}).get("link") or "") for item in items} - {""})
-    pages = sdk.links.social_pages(links) if links else {}
+    rules = None
     to = {}
     for item in items:
         data = item["data"] or {}
-        found = pages.get(str(data.get("link") or ""), {})
-        to.setdefault(output_of(found), []).append({"key": item["key"], "data": {**data, "social_page": found.get("page")}})
+        platform = data.get("link_kind")
+        if not platform:  # not from Clean links: read the link with advert.cafe's rules
+            rules = rules if rules is not None else sdk.links.kinds()["rules"]
+            platform = kind_of(data.get("link") or data.get("website"), rules)
+        to.setdefault(output_of(platform), []).append({"key": item["key"], "data": data})
     for output, sorted_items in to.items():
         sdk.nodes.add_items(node["id"], output, sorted_items)
     counts = {output: len(sorted_items) for output, sorted_items in to.items()}

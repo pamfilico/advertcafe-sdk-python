@@ -4,6 +4,7 @@
     # {"saved": 1, "already": 0}   "already": saved before (a retry), kept once
     sdk.serper.lead_search.save("1a2b…", [{"page": 1, "position": 1, "title": "…", "link": "https://…"}])
     sdk.serper.lead_places.found(["1a2b…", …])   # at most 1,000 ids
+    sdk.serper.lead_places.key(["<result id>", …])   # their dedup keys (cid, website, social, phone) saved
     # {"1a2b…": [{…the result, "page": 1, "position": 1, "result_id": "…", "dedup_key": "cid:1234…"}]}
 
 One object per table (core: lib/serper_results/service.py): the caller picks it. Saved as it came, no dedup, no
@@ -44,9 +45,39 @@ class RawResults(Namespace):
 class LeadPlaces(RawResults):
     path = "lead-places"
 
+    def key(self, ids: list[str], client: str | None = None) -> dict:
+        """The dedup keys of these results (at most 1,000 result ids) worked out again and saved by advert.cafe: cid,
+        website (its domain), a social account, phone; several per result, none overwrites another. Raw phase: no lead
+        is made or merged. -> {"keyed": 998, "keys": 2710, "not_found": 2}"""
+        return self._t.post(f"/sdk/clients/{self._client(client)}/serper/{self.path}/keys", {"ids": ids})
+
 
 class LeadSearch(RawResults):
     path = "lead-search"
+
+    def key(self, ids: list[str], client: str | None = None) -> dict:
+        """The dedup key of these search results (at most 1,000 result ids) worked out again and saved by advert.cafe:
+        one per result, from its link (a site's domain, a social account, a directory page; "none" for a Google
+        redirect, keyed again once resolved). Raw phase. -> {"keyed": 998, "keys": 998, "not_found": 2}"""
+        return self._t.post(f"/sdk/clients/{self._client(client)}/serper/{self.path}/keys", {"ids": ids})
+
+
+class CompetitorPlaces(RawResults):
+    """save and found only: advert.cafe has no keys, redirects or leads for competitor results."""
+    path = "competitor-places"
+
+
+class CompetitorSearch(RawResults):
+    """save and found only (see CompetitorPlaces)."""
+    path = "competitor-search"
+
+
+class LeadsFromRawItems(Namespace):
+    def make(self, raw_items: list[dict], *, client: str | None = None) -> dict:
+        """Each raw item ({"key", "data": {"source": "places"|"search", "result_ids", …}}, at most 500) made a lead,
+        or the live lead it already is; its raw results linked to it. -> {"leads": {"<item key>": "<lead id>"},
+        "made": 480, "reused": 20, "no_raw_result": ["<item key>"]}"""
+        return self._t.post(f"/sdk/clients/{self._client(client)}/serper/leads-from-raw-items", {"items": raw_items})
 
 
 class Serper:
@@ -55,3 +86,9 @@ class Serper:
         self.lead_places = LeadPlaces(transport, default_client)
         #: Google web search results of lead search terms
         self.lead_search = LeadSearch(transport, default_client)
+        #: Google Places results of competitor search terms
+        self.competitor_places = CompetitorPlaces(transport, default_client)
+        #: Google web search results of competitor search terms
+        self.competitor_search = CompetitorSearch(transport, default_client)
+        #: Leads made from raw items (a deduped place, a cleaned link)
+        self.leads_from_raw_items = LeadsFromRawItems(transport, default_client)

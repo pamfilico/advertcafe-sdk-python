@@ -12,6 +12,10 @@
       .matches(regex)              a regular expression (Postgres ~)
       .in_list(key)                in the client's domain list of that key, e.g. "directory"
     has_page([kinds])              a confirmed page of one of those kinds (facebook, instagram, …)
+    score("lead_snippet:latest")   a score the lead already has: "<signal>:<schema>", schema "latest" or "any" too
+      .at_least(0.5) / .below(0.5) / .scored() / .failed()      ``current=True``: only when it is its current score
+    data("snippet_score.probability")   a number in a raw result's data (nodes that take items)
+      .at_least(0.5) / .below(0.5) / .missing()
     all_of(...), any_of(...), not_(...)
 """
 from __future__ import annotations
@@ -40,6 +44,37 @@ class fact:  # noqa: N801  (reads as a word in a rule)
 
     def in_list(self, key: str) -> dict:
         return {"fact": self.name, "in_list": key}
+
+
+class score:  # noqa: N801
+    def __init__(self, name: str, current: bool = False):
+        self.condition = {"score": name, **({"current": True} if current else {})}
+
+    def at_least(self, number: float) -> dict:
+        return {**self.condition, "at_least": number}
+
+    def below(self, number: float) -> dict:
+        return {**self.condition, "below": number}
+
+    def scored(self) -> dict:
+        return {**self.condition, "scored": True}
+
+    def failed(self) -> dict:
+        return {**self.condition, "failed": True}
+
+
+class data:  # noqa: N801
+    def __init__(self, field: str):
+        self.field = field
+
+    def at_least(self, number: float) -> dict:
+        return {"data": self.field, "at_least": number}
+
+    def below(self, number: float) -> dict:
+        return {"data": self.field, "below": number}
+
+    def missing(self) -> dict:
+        return {"data": self.field, "missing": True}
 
 
 def has_page(kinds) -> dict:

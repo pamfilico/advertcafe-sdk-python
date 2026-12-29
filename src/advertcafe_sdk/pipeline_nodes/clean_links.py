@@ -36,10 +36,12 @@ SOON = 60
 SPEC = {
     "key": "ext:clean_links",
     "title": "Clean links (SDK)",
+    "scope": ["leads", "competitors"],
     "about": "What kind of link does each result have? Own website, social page, listing, Google redirect … "
              "Changes nothing. Runs outside core.",
     "icon": "clean",
-    "inputs": [{"key": "results", "label": "Results", "accepts": "item"}],
+    # holds only what is fed into it: an item no line brings any more leaves its outputs (core, after each run)
+    "inputs": [{"key": "results", "label": "Results", "accepts": "item", "holds_only_what_comes_in": True}],
     "outputs": [
         {"key": "website", "label": "Own website", "carries": "item",
          "help": "The business's own site, such as avax.hr, also with a page behind it: avax.hr/en/cars."},

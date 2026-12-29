@@ -50,6 +50,7 @@ TABLES = {"search": "lead-search", "places": "lead-places"}
 SPEC = {
     "key": "ext:resolve_redirects",
     "title": "Resolve Google redirects (SDK)",
+    "scope": ["leads", "competitors"],
     "about": "Finds the real site behind each Google redirect and puts it in the search result. Runs outside core.",
     "help": "Connect Clean links' \"Google redirect\". Each address such as google.com/goto?url=… is opened once; "
             "the site it leads to replaces it in the saved result.",
@@ -61,7 +62,7 @@ SPEC = {
 
 
 class CrawlService:
-    """The calls this node makes to the crawl service (crawl_monorepo docs/api.md), with an environment key."""
+    """The calls this node makes to the crawl service (the crawl service's API docs), with an environment key."""
 
     def __init__(self, url: str, key: str):
         self.url, self.headers = url.rstrip("/"), {"Authorization": f"Bearer {key}"}

@@ -19,8 +19,10 @@ from advertcafe_sdk import config, rc
 from advertcafe_sdk.auth import Auth
 from advertcafe_sdk.clients import Clients
 from advertcafe_sdk.content import Content
+from advertcafe_sdk.crawlfast import Crawlfast
 from advertcafe_sdk.errors import AdvertcafeError
 from advertcafe_sdk.http import Transport
+from advertcafe_sdk.leads import Leads
 from advertcafe_sdk.links import Links
 from advertcafe_sdk.nodes import Nodes
 from advertcafe_sdk.search_terms import SearchTerms
@@ -51,6 +53,10 @@ class AdvertcafeApiClient:
         self.serper = Serper(self._transport, client_id)
         #: What kind of link a URL is, by advert.cafe's rules: links.kinds()
         self.links = Links(self._transport, client_id)
+        #: Things advert.cafe does for the client's leads: leads.ask_for_homepages(lead_ids, crawler)
+        self.leads = Leads(self._transport, client_id)
+        #: What crawlfast holds of the client's lead websites: crawlfast.lead_websites(lead_ids)
+        self.crawlfast = Crawlfast(self._transport, client_id)
         #: The clients the key's user may work for.
         self.clients = Clients(self._transport, client_id)
         #: Audit runs, actions, target searches, the offering.

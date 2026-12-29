@@ -6,8 +6,8 @@ Spends nothing itself.
                 outputs:  "to_run" (now: the batch, each passing "pages"), "remaining", "completed" (search terms;
                           the three add up to the group), "places" (items)
     tick(sdk, node)   one run. Example: {"batch": 25, "new": 25, "remaining": 8317, "completed": 2088,
-                      "places": {"terms": 25, "places": 285}, "again_in": 60}. advert.cafe splits the group
-                      (sdk.nodes.search_group_batch); the node decides how many and where each part goes
+                      "places": {"terms": 25, "places": 285}, "took_ms": 900, "again_in": 60}. The node decides;
+                      advert.cafe finds terms (sdk.search_terms.find) and fills outputs by filter (sdk.nodes.fill_terms)
     NODE        SPEC + tick, for NodeRuntime
 
     a run finds                                      it does
@@ -27,6 +27,7 @@ what to search. advert.cafe also never hands it a term searched before (zero ris
 from __future__ import annotations
 
 import hashlib
+import time
 
 from advertcafe_sdk.node_runtime import ExternalNode
 
@@ -53,6 +54,7 @@ def spec_for(kind: str) -> dict:
     return {
     "key": f"ext:search_group_{kind}",
     "title": f"Search group: {kind} (SDK)",
+    "scope": ["leads", "competitors"],
     "about": f"Which {words['name']} search terms to search, how many and how deep; and what was found for them. "
              "Spends nothing itself. Runs outside core.",
     "icon": words["icon"],
@@ -87,20 +89,50 @@ def spec_for(kind: str) -> dict:
 
 SPEC = spec_for(KIND)
 
-#: Which of this node's outputs gets what, when advert.cafe splits the group
+#: Which of this node's outputs gets what
 OUTPUTS = {"now": "to_run", "remaining": "remaining", "completed": "completed"}
 
 
 def tick(sdk, node: dict, kind: str = KIND) -> dict:
+    """One run. The node decides; advert.cafe only finds terms and fills outputs by filter, so no whole group's ids
+    travel (Croatia: 10,430). A run moves at most per_run + PLACES_TERMS_PER_RUN ids."""
+    started = time.monotonic()
+    node_id = node["id"]
     per_run = int(node["settings"].get("per_run") or 25)
-    # advert.cafe splits the group next to its data (the group comes from this node's own settings): no term ids of
-    # the whole group travel; only the searched ones whose finds are still to give, at most PLACES_TERMS_PER_RUN
-    split = sdk.nodes.search_group_batch(node["id"], kind=kind, per_run=per_run, outputs=OUTPUTS,
-                                         give_at_most=PLACES_TERMS_PER_RUN)
-    places = give_places(sdk, node, split["to_give"]["handed"], split["to_give"]["before"], kind=kind)
-    busy = split["now"] or split["more_to_give"]
-    return {"batch": split["now"], "new": split["new"], "remaining": split["remaining"],
-            "completed": split["completed"], KINDS[kind]["found"]: places, "again_in": SOON if busy else LOOK_AGAIN}
+    group = {"kind": kind, "country": node["settings"].get("country"),
+             "search_group": node["settings"].get("search_group")}
+    batch = [item["key"] for item in sdk.nodes.read_all(node_id, OUTPUTS["now"])]
+    new = []
+    # One batch at a time: it stays until every term in it is searched or given up on (Serper: "failed", e.g. no
+    # country code), then the next per_run never handed, in run order. A failed term leaves the batch and waits in
+    # "remaining", never handed again
+    failed = set(sdk.nodes.fed_terms(node_id, OUTPUTS["now"], "failed")) if batch else set()
+    still_to_run = sdk.search_terms.find("to_run", ids=batch, limit=max(len(batch), 1), **group)["ids"] if batch else []
+    if not [term_id for term_id in still_to_run if term_id not in failed]:
+        new = sdk.search_terms.find("to_run", limit=per_run, not_recorded={"node_id": node_id, "states": ["handed"]},
+                                    **group)["ids"]
+        if new:
+            sdk.nodes.record_terms(node_id, new, "handed")
+        if new != batch:
+            sdk.nodes.replace_terms(node_id, OUTPUTS["now"], new)
+        batch = new
+    # The rest, filled by advert.cafe; a term is counted once: the batch's terms are only in "to run"
+    remaining = sdk.nodes.fill_terms(node_id, OUTPUTS["remaining"], {**group, "state": "to_run"},
+                                     except_outputs=[OUTPUTS["now"]])
+    completed = sdk.nodes.fill_terms(node_id, OUTPUTS["completed"], {**group, "state": "completed"},
+                                     except_outputs=[OUTPUTS["now"]])
+    to_give = sdk.search_terms.find("completed", limit=PLACES_TERMS_PER_RUN,
+                                    not_recorded={"node_id": node_id, "states": ["placed", "reused"]}, **group)
+    # Searched before this node handed them ("reused") or by its own batches ("placed"): asked about these ids only
+    before = set(sdk.search_terms.find("completed", ids=to_give["ids"], limit=len(to_give["ids"]),
+                                       not_recorded={"node_id": node_id, "states": ["handed"]}, **group)["ids"]
+                 if to_give["ids"] else [])
+    places = give_places(sdk, node, [term_id for term_id in to_give["ids"] if term_id not in before],
+                         [term_id for term_id in to_give["ids"] if term_id in before], kind=kind)
+    busy = batch or to_give["more"]
+    return {"batch": len(batch), "new": len(new), "remaining": remaining["count"], "completed": completed["count"],
+            KINDS[kind]["found"]: places, "took_ms": round((time.monotonic() - started) * 1000),
+            "again_in": SOON if busy else LOOK_AGAIN}
 
 
 def give_places(sdk, node: dict, handed: list[str], before: list[str], kind: str = KIND) -> dict:
