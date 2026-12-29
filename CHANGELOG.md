@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- `sdk.competitors`: `saved`, `run_step`, `mark`, `scores`. A competitor is not a lead.
+- Competitor pipeline nodes: Saved competitors, Scrape homepage, Contacts on the homepage, Competitor homepage score,
+  Mark competitors, Scrape whole website, Contacts on the whole website, Extract features, Extract pricing, Extract blog
+  and content. They carry competitors as items.
+- Metadata and Social profiles, for the homepage and for the whole website; Extract social profiles (SDK) for leads.
+- A competitor whose data changed comes in again at the nodes after it.
+- Create competitor puts competitors, not leads, at its output. Needs an advert.cafe server with `/sdk/clients/<c>/competitors`.
+
 ## 0.3.1
 
 - Resolve Google redirects: an item is matched to its own place (its Google Maps id), never by its position; every item

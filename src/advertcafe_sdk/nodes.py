@@ -146,11 +146,13 @@ class Nodes(Namespace):
         -> {"bot_check": 14, "server_error": 13, …, "no_problem": 0, "waited": 54, "sorted_again": 0}"""
         return self._t.post(f"{self._node(node_id, client)}/sort-by-crawl-problem", {"outputs": outputs, "most": most})
 
-    def score_homepages(self, node_id: str, outputs: dict, client: str | None = None) -> dict:
+    def score_homepages(self, node_id: str, outputs: dict, client: str | None = None,
+                        signal: str = "lead_homepage") -> dict:
         """One run of Homepage score (SDK), done by advert.cafe: its leads sorted by their homepage score; switched on,
-        the unscored ones sent to be scored. ``outputs``: {"above", "below", "failed", "other_schema"} -> the node's
+        the unscored ones sent to be scored. ``signal``: lead_homepage or competitor_homepage. ``outputs``: {"above", "below", "failed", "other_schema"} -> the node's
         output keys. -> {"above": 31, "below": 140, "failed": 2, "other_schema": 0, "waiting": 25, "sent": True}"""
-        return self._t.post(f"{self._node(node_id, client)}/homepage-scores", {"outputs": outputs})
+        return self._t.post(f"{self._node(node_id, client)}/homepage-scores",
+                            {"outputs": outputs, "signal": signal})
 
     def extract_from_leads(self, node_id: str, what: str, most: int = 1000, client: str | None = None) -> dict:
         """One run of Extract emails / phones / logos (SDK), done by advert.cafe: the waiting leads' saved pages read
@@ -229,6 +231,11 @@ class Nodes(Namespace):
         outputs (a sort node, such as Clean links, sorting an item again after its link was resolved)."""
         body = {"items": items, **({"moves": True} if moves else {})}
         return self._t.post(f"{self._node(node_id, client)}/outputs/{seg(output)}/items", body)
+
+    def set_items(self, node_id: str, output: str, items: list[dict], *, client: str | None = None) -> dict:
+        """The output holds exactly these items afterwards. For a source whose output is a view of saved data, so what
+        left the data leaves the canvas too. -> {"added": 2, "removed": 1, "items": 124}"""
+        return self._t.put(f"{self._node(node_id, client)}/outputs/{seg(output)}/items", {"items": items})
 
     def outputs(self, node_id: str, *, client: str | None = None) -> dict:
         """The node, each output's label, carries and count, and ``total`` (the outputs' sum when they split one set,

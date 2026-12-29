@@ -67,8 +67,8 @@ SPEC = {
 
 
 #: Leads sorted again per run: at "unchecked" once their check had 5 minutes, at "problem" after 30 minutes (a healed
-#: homepage moves them out), at "none" after 5 minutes (a homepage asked for since moves them on: Scrape homepage)
-SORT_AGAIN = (("unchecked", 300, 500), ("problem", 1800, 200), ("none", 300, 500))
+#: homepage moves them out), at "none" after a minute (a homepage asked for since moves them on: Scrape homepage)
+SORT_AGAIN = (("unchecked", 300, 500), ("problem", 1800, 200), ("none", 60, 500))
 #: Reasons of a website that is gone: no way of crawling helps it. Split out of "problem" (owner, 2026-12-26)
 DEAD_SITE_REASONS = ("dead", "suspended")
 #: Leads asked about, and records written, per call

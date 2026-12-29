@@ -28,7 +28,7 @@ import time
 from advertcafe_sdk import config
 from advertcafe_sdk.client import AdvertcafeApiClient
 from advertcafe_sdk.node_runtime import ExternalNode, NodeRuntime
-from advertcafe_sdk.pipeline_nodes import (ask_homepage, clean_links, extract_from_pages, country_deduped_results, crawl_problems, crawled_in_crawlfast, homepage_score, lead_snippet_score, score_threshold, create_lead, dedup_places, dedup_search, link_categories, mark_leads, remove_leads, scrape_homepage,
+from advertcafe_sdk.pipeline_nodes import (ask_homepage, clean_links, extract_from_pages, country_deduped_results, crawl_problems, crawled_in_crawlfast, homepage_score, lead_snippet_score, score_threshold, competitor_steps, saved_competitors, mark_competitors, create_competitor, create_lead, dedup_places, dedup_search, link_categories, mark_leads, remove_leads, scrape_homepage,
                                            resolve_redirects, search_group_deduped_places, search_group_deduped_search, competitor_snippet_score, search_group_competitors, search_group_places, serper_competitors, serper_places, social_breakdown,
                                            snippet_score, social_page, source)
 
@@ -53,8 +53,9 @@ def nodes(api_url: str) -> list[ExternalNode]:
     found = [source.NODE, link_categories.NODE, clean_links.NODE, social_page.NODE, social_breakdown.FACEBOOK,
              social_breakdown.INSTAGRAM, snippet_score.NODE, dedup_places.NODE,
              search_group_deduped_places.NODE, dedup_search.NODE, search_group_deduped_search.NODE,
-             country_deduped_results.NODE, create_lead.NODE, mark_leads.NODE, remove_leads.NODE, crawled_in_crawlfast.NODE, crawl_problems.NODE, homepage_score.NODE, ask_homepage.NODE, scrape_homepage.NODE, extract_from_pages.EMAILS, extract_from_pages.PHONES, extract_from_pages.LOGOS, extract_from_pages.CMS] + [node for kind in ("places", "search")
+             country_deduped_results.NODE, create_lead.NODE, mark_leads.NODE, remove_leads.NODE, crawled_in_crawlfast.NODE, crawl_problems.NODE, homepage_score.NODE, ask_homepage.NODE, scrape_homepage.NODE, extract_from_pages.EMAILS, extract_from_pages.PHONES, extract_from_pages.LOGOS, extract_from_pages.CMS, extract_from_pages.SOCIALS] + [node for kind in ("places", "search")
                             for node in (search_group_places.node_for(kind), serper_places.node(serper, callback_url, kind))]
+    found += [saved_competitors.NODE, create_competitor.NODE, mark_competitors.NODE, *competitor_steps.NODES]
     found += [competitor_snippet_score.NODE, lead_snippet_score.NODE, score_threshold.LEADS, score_threshold.RESULTS]
     found += [node for kind in ("places", "search")
               for node in (search_group_competitors.node_for(kind), serper_competitors.node(serper, callback_url, kind))]

@@ -1,8 +1,8 @@
-"""Extract emails / phones / logos / CMS (SDK) (external): each lead that comes in has its saved pages read by crawlfast,
-and what is found is put on the lead (its emails, its phone numbers, its logo, its platform). No outputs: each lead is
+"""Extract emails / phones / logos / CMS / social profiles (SDK) (external): each lead that comes in has its saved pages read by crawlfast,
+and what is found is put on the lead (its emails, its phone numbers, its logo, its platform, its social accounts). No outputs: each lead is
 recorded, and the card counts them (done, on the way, failed, waiting). No AI, no money: it only reads.
 
-    EMAILS, PHONES, LOGOS, CMS   the four nodes
+    EMAILS, PHONES, LOGOS, CMS, SOCIALS   the five nodes
     node_of_what(what)      one of them. Example: node_of_what("emails").spec["key"] == "ext:extract_emails"
 
     a lead that comes in                                   the card
@@ -40,6 +40,9 @@ WHATS = {
     "cms": ("CMS", "What each lead's website is built on, such as WordPress, from its saved pages.",
             "Connect Homepage score → \"Above threshold\" (or Crawled already?). The lead keeps what was found: "
             "\"wordpress\", or \"none\" when no platform is recognised. A lead checked once is not checked again."),
+    "socials": ("social profiles", "Adds the Facebook, Instagram, LinkedIn, YouTube, TikTok and X accounts each website links to.",
+                "Connect Crawled already? → \"Homepage, checked good\" or \"Whole website, checked good\". Share buttons and "
+                "single posts are left out. Read again only after a new crawl."),
 }
 
 
@@ -52,7 +55,7 @@ def node_of_what(what: str) -> ExternalNode:
         "about": about,
         "help": help_text + "\n\nNothing comes out of it: each lead read is counted as done (also when nothing was "
                             "found), or failed when its pages cannot be read. The lead keeps what was found.",
-        "icon": {"emails": "email", "phones": "phone", "logos": "logo", "cms": "platform"}[what],
+        "icon": {"emails": "email", "phones": "phone", "logos": "logo", "cms": "platform", "socials": "link"}[what],
         "inputs": [{"key": "leads", "label": "Leads", "accepts": "lead"}],
         "outputs": [],
         # The leads dialog: a Details button with crawlfast's record of the website and its saved homepage (core)
@@ -72,3 +75,4 @@ EMAILS = node_of_what("emails")
 PHONES = node_of_what("phones")
 LOGOS = node_of_what("logos")
 CMS = node_of_what("cms")
+SOCIALS = node_of_what("socials")

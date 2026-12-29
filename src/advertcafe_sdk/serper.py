@@ -80,6 +80,16 @@ class LeadsFromRawItems(Namespace):
         return self._t.post(f"/sdk/clients/{self._client(client)}/serper/leads-from-raw-items", {"items": raw_items})
 
 
+
+class CompetitorsFromResults(Namespace):
+    def make(self, results: list[dict], status: str = "candidate", *, client: str | None = None) -> dict:
+        """Search results ({"key", "data": {"link", "title", …}}, at most 500) made competitors, one per website, or the
+        competitor it already is (its status kept). -> {"competitors": {"<key>": "<competitor id>"}, "rows": {"<competitor id>": {…}}, "made": 48, "reused": 12,
+        "refused": {"<key>": "not the company's own website"}}"""
+        return self._t.post(f"/sdk/clients/{self._client(client)}/serper/competitors-from-results",
+                            {"items": results, "status": status})
+
+
 class Serper:
     def __init__(self, transport, default_client: str | None = None):
         #: Google Places results of lead search terms
@@ -92,3 +102,5 @@ class Serper:
         self.competitor_search = CompetitorSearch(transport, default_client)
         #: Leads made from raw items (a deduped place, a cleaned link)
         self.leads_from_raw_items = LeadsFromRawItems(transport, default_client)
+        #: Competitors made from search results, one per website
+        self.competitors_from_results = CompetitorsFromResults(transport, default_client)

@@ -22,8 +22,15 @@
                                  was), at "Leads" for the lead nodes. Writes leads: off
     crawl_problems.NODE          Crawl problems                why crawlfast could not get the website, one output per kind
     homepage_score.NODE          Homepage score                each lead sorted by its homepage score; on: unscored sent to AI
+    create_competitor.NODE       Create competitor (SDK)      each search result a competitor, one per website
+    saved_competitors.NODE      Saved competitors (SDK)      every competitor nobody rejected, those of before too
+    competitor_steps.HOMEPAGE, HOMEPAGE_CONTACTS, HOMEPAGE_METADATA, HOMEPAGE_SCORE, SITE, SITE_CONTACTS, SITE_METADATA, SOCIALS, SITE_SOCIALS, FEATURES, PRICING, CONTENT
+                                 one step each: scrape the home page, its contacts, score it, scrape every page,
+                                 contacts again, features, prices, blog and content; on: done
+    mark_competitors.NODE       Mark competitors (SDK)       qualified, candidate or rejected from the homepage score;
+                                 a person's decision stands
     ask_homepage.NODE            Ask about the homepage        separate questions per homepage; each answer an output
-    extract_from_pages.EMAILS    Extract emails / phones / logos (also .PHONES, .LOGOS)   saved pages read, no outputs
+    extract_from_pages.EMAILS    Extract emails / phones / logos (also .PHONES, .LOGOS, .CMS, .SOCIALS)   saved pages read, no outputs
     crawled_in_crawlfast.NODE    Crawled already? (crawlfast)  each lead sorted by what crawlfast has of its website:
                                  whole site, homepage, nothing. Reads only: no switch
     scrape_homepage.NODE         Scrape homepage (SDK)        input only: each lead's homepage asked for once, from

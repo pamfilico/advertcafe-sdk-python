@@ -18,6 +18,7 @@ import os
 from advertcafe_sdk import config, rc
 from advertcafe_sdk.auth import Auth
 from advertcafe_sdk.clients import Clients
+from advertcafe_sdk.competitors import Competitors
 from advertcafe_sdk.content import Content
 from advertcafe_sdk.crawlfast import Crawlfast
 from advertcafe_sdk.errors import AdvertcafeError
@@ -58,6 +59,8 @@ class AdvertcafeApiClient:
         self.links = Links(self._transport, client_id)
         #: Things advert.cafe does for the client's leads: leads.ask_for_homepages(lead_ids, crawler)
         self.leads = Leads(self._transport, client_id)
+        #: The client's competitors and the steps they go through: competitors.run_step("pricing", ids)
+        self.competitors = Competitors(self._transport, client_id)
         #: What crawlfast holds of the client's lead websites: crawlfast.lead_websites(lead_ids)
         self.crawlfast = Crawlfast(self._transport, client_id)
         #: The clients the key's user may work for.
