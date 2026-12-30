@@ -237,6 +237,13 @@ class Nodes(Namespace):
         left the data leaves the canvas too. -> {"added": 2, "removed": 1, "items": 124}"""
         return self._t.put(f"{self._node(node_id, client)}/outputs/{seg(output)}/items", {"items": items})
 
+    def fill_answers(self, node_id: str, output: str, of_output: str = "done", *, client: str | None = None) -> dict:
+        """An output that carries "pricing", "features", "content", "contacts", "metadata" or "socials", filled by
+        advert.cafe: one item per competitor at the node's ``of_output``, so no answer travels. Read back
+        (``read_all``, or ``coming_in`` of the node after it), each item's data holds the answer under that name.
+        -> {"added": 3, "removed": 1, "items": 151}"""
+        return self._t.put(f"{self._node(node_id, client)}/outputs/{seg(output)}/items", {"of_output": of_output})
+
     def outputs(self, node_id: str, *, client: str | None = None) -> dict:
         """The node, each output's label, carries and count, and ``total`` (the outputs' sum when they split one set,
         e.g. a search group's to run + completed; else None)."""

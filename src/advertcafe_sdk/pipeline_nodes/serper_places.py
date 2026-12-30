@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
 from advertcafe_sdk.pipeline_nodes.serper_credits import why_serper_cannot_search
+from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 KIND = "places"
 #: Where, on the advert.cafe the node works for, the service posts when a batch finishes. The service requires one;
@@ -51,7 +52,7 @@ def spec_for(kind: str) -> dict:
     return {
         "key": f"ext:serper_{kind}",
         "title": f"Serper: {kind} (SDK)",
-        "scope": ["leads", "competitors"],
+        "scope": LEADS,
         "about": f"Searches the search terms it is given on {KINDS[kind]} (our Serper service), as deep as each says, "
                  "and saves what came back to advert.cafe, as it came. Decides nothing. Runs outside core.",
         "asks_first": True,

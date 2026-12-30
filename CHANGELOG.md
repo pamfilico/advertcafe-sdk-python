@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+- What a competitor node reads goes out as its own kind too: outputs that carry `pricing`, `features`, `content`,
+  `contacts`, `metadata` and `socials`, one item per competitor with the answer inside, only into a node that accepts it.
+- `sdk.nodes.fill_answers(node_id, output, of_output)`: such an output filled by advert.cafe.
+- A competitor read again elsewhere moves to the output it belongs to now (`sdk.competitors.moved`).
+- Prices in four nodes (Find price pages, Draft prices, Check prices, Prove prices) and features in two (Draft features,
+  Join features): cheap models first, the strong one only where they are not sure, at half price.
+- Every node's `scope` is one of three (`pipeline_nodes/scopes.py`): leads, competitors, or common. Nodes that take or give
+  leads are no longer offered on competitor pipelines.
+- Needs an advert.cafe server that knows these kinds and steps.
+
 ## 0.4.0
 
 - `sdk.competitors`: `saved`, `run_step`, `mark`, `scores`. A competitor is not a lead.

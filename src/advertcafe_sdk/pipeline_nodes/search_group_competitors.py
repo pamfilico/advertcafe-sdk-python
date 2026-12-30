@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import COMPETITORS
 
 #: Searched terms whose results one run adds to "results"
 RESULT_TERMS_PER_RUN = 500
@@ -35,7 +36,7 @@ def spec_for(kind: str) -> dict:
     return {
         "key": f"ext:search_group_competitor_{kind}",
         "title": f"Search group: competitor {kind} (SDK)",
-        "scope": ["competitors"],
+        "scope": COMPETITORS,
         "about": f"Which {KIND_NAMES[kind]} terms of a competitor search group to search, how many and how deep; and "
                  "what was found for them. Spends nothing itself.",
         "icon": "search_group_serper_results",

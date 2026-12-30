@@ -10,13 +10,14 @@ steps after them take it once. One a person rejects leaves at the next run. No i
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import COMPETITORS
 
 LOOK_AGAIN = 300
 
 SPEC = {
     "key": "ext:saved_competitors",
     "title": "Saved competitors (SDK)",
-    "scope": ["competitors"],
+    "scope": COMPETITORS,
     "about": "Every competitor of this client that no person rejected.",
     "help": "Connect it to Scrape homepage beside Create competitor, so competitors you had before go through the same "
             "steps.",

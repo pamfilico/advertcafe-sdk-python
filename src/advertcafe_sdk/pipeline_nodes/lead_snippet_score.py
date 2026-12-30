@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
 from advertcafe_sdk.rules import any_of, rule, score
+from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 SIGNAL = "lead_snippet"
 #: Seconds until it looks again while answers are on the way or more wait
@@ -29,7 +30,7 @@ SOON = 30
 SPEC = {
     "key": "ext:lead_snippet_score",
     "title": "Lead snippet score (SDK)",
-    "scope": ["leads"],
+    "scope": LEADS,
     "about": "Does Google's title and description look like a business you want? Costs AI.",
     "help": "Connect leads, for example from Create lead. Each lead is scored once with the chosen schema. A lead that "
             "already has a score is not paid for again. Connect Score threshold to sort them by it.",

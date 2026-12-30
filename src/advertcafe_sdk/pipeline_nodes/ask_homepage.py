@@ -15,6 +15,7 @@ homepage, so a lead answered by either node is never asked again.
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Seconds until it looks again: answers land within minutes, and the leads move at the run after
 EVERY_MINUTE = 60
@@ -22,7 +23,7 @@ EVERY_MINUTE = 60
 SPEC = {
     "key": "ext:ask_homepage",
     "title": "Ask about the homepage (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": LEADS,
     "about": "What is this business? Asks its homepage separate questions and shows each answer.",
     "help": "Connect Crawled already? → \"Homepage, checked good\" (and \"Whole website, checked good\"). Choose a group "
             "of questions, such as \"Does it rent vehicles?\", \"What is its main business?\" and \"How many "

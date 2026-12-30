@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 from typing import Any
 
 import requests
@@ -143,6 +144,16 @@ class Transport:
 
     def put(self, path: str, json_body: dict | None = None, **kw):
         return self.request("PUT", path, json_body=json_body or {}, **kw)
+
+    def upload(self, path: str, file_path) -> Any:
+        """One file, as the form field ``file``. Sent once: a file is not worth a repeated POST."""
+        with open(file_path, "rb") as opened:
+            try:
+                response = self._session.request("POST", self.url(path), files={"file": (Path(file_path).name, opened)},
+                                                 headers={"Content-Type": None}, timeout=self.timeout)
+            except requests.RequestException as exc:
+                raise AdvertcafeError(f"could not reach {self.api_url}: {exc}") from exc
+        return self.read(response)
 
     def patch(self, path: str, json_body: dict | None = None, **kw):
         return self.request("PATCH", path, json_body=json_body or {}, **kw)

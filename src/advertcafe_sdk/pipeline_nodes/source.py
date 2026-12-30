@@ -19,6 +19,7 @@ next to the data, as core's Source does (nodes/source/work.py). It looks again e
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Seconds until it looks again for leads found since: core's Source runs at least every 10 minutes too
 LOOK_AGAIN = 600
@@ -26,7 +27,7 @@ LOOK_AGAIN = 600
 SPEC = {
     "key": "ext:source",
     "title": "Source (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": LEADS,
     "about": "Where the leads come from. Runs outside core.",
     "icon": "source",
     "inputs": [],

@@ -21,6 +21,7 @@ The rule is advert.cafe's (sdk.links.social_pages(), core lib/signals/social_pag
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import COMMON
 
 #: Items per run (advert.cafe gives at most 1,000 a call, and reads at most 1,000 links a call)
 PER_RUN = 1000
@@ -32,7 +33,7 @@ def spec_of(key: str, title: str, platform: str, labels: dict, helps: dict) -> d
     return {
         "key": key,
         "title": title,
-        "scope": ["leads", "competitors"],
+        "scope": COMMON,
         "about": f"Which {platform} links are the page itself, and which are posts? Nothing is opened. Runs outside "
                  "core.",
         "help": f"Connect Social page's \"{platform}\".",

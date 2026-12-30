@@ -24,6 +24,7 @@ jsshell bot etc?"): a saved page can hold a 403 refusal, a bot check or a JS spl
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Leads per run (one crawlfast call), and seconds until it looks again
 PER_RUN = 1000
@@ -35,7 +36,7 @@ OUTPUTS = {verdict: verdict for verdict in ("full", "homepage", "problem", "dead
 SPEC = {
     "key": "ext:crawled_in_crawlfast",
     "title": "Crawled already? (crawlfast)",
-    "scope": ["leads", "competitors"],
+    "scope": LEADS,
     "about": "Has crawlfast crawled the lead's website already, and did it check it was the real site? Reads only.",
     "help": "Connect qualified leads. Each is looked up in crawlfast by its website, for example subrosa.rent. Only "
             "\"checked good\" is the real site: a saved page can be a bot check, a 403 refusal or an empty JavaScript "

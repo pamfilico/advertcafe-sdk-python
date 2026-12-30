@@ -9,6 +9,7 @@ class FakeSdk:
         self.waiting, self.sent = list(waiting), list(sent)
         self.states, self.found, self.placed = states or {}, scores or {}, placed or {}
         self.asked, self.at_output, self.recorded, self.marked = [], {}, [], []
+        self.moved_keys, self.filled = [], []
         self.nodes = self.competitors = self
         self.serper = type("Serper", (), {"competitors_from_results": self})()
 
@@ -35,6 +36,13 @@ class FakeSdk:
     def run_step(self, step, keys, retry_failed):
         self.asked.append((step, keys, retry_failed))
         return {"states": {key: self.states[key] for key in keys}, "items": {}, "started": 1}
+
+    def moved(self, step, node_id):
+        return self.moved_keys
+
+    def fill_answers(self, node_id, output, of_output):
+        self.filled.append((output, of_output))
+        return {"items": 1}
 
     def read_all(self, node_id, output):
         return [{"key": key} for key in self.placed.get(output, [])]
@@ -95,5 +103,33 @@ def test_every_saved_competitor_goes_out():
 
 def test_each_step_is_one_node_of_competitor_pipelines_only():
     specs = [node.spec for node in competitor_steps.NODES]
-    assert len({spec["key"] for spec in specs}) == 12
+    assert len({spec["key"] for spec in specs}) == 18
     assert all(spec["scope"] == ["competitors"] and spec["asks_first"] for spec in specs)
+
+
+def test_what_was_read_goes_out_as_its_own_kind():
+    kinds = {node.spec["key"]: [one["carries"] for one in node.spec["outputs"] if one.get("overlaps")]
+             for node in competitor_steps.NODES}
+    assert kinds["ext:competitor_pricing"] == ["pricing"] and kinds["ext:competitor_features"] == ["features"]
+    assert kinds["ext:competitor_homepage_metadata"] == kinds["ext:competitor_website_metadata"] == ["metadata"]
+    assert kinds["ext:competitor_scrape_website"] == [] and kinds["ext:competitor_homepage_score"] == []
+    sdk = FakeSdk()
+    competitor_steps.PRICING.tick(sdk, ON)
+    competitor_steps.SITE.tick(sdk, ON)
+    assert sdk.filled == [("pricing", "done")]
+
+
+def test_one_read_again_elsewhere_moves_to_where_it_belongs_now():
+    sdk = FakeSdk(states={"gone": {"state": "none"}})
+    sdk.moved_keys = ["gone"]
+    competitor_steps.PRICING.tick(sdk, ON)
+    assert sdk.at_output == {"none": ["gone"]} and ("done", ["gone"], None) in sdk.recorded
+
+
+def test_what_the_small_models_are_not_sure_of_goes_out_for_the_strong_one():
+    outputs = [one["key"] for one in competitor_steps.PRICE_CHECK.spec["outputs"]]
+    assert outputs == ["done", "none", "doubt", "failed", "pricing"]
+    sdk = FakeSdk(["sure", "unsure"], states={"sure": {"state": "done"}, "unsure": {"state": "doubt"}})
+    ran = competitor_steps.PRICE_CHECK.tick(sdk, ON)
+    assert sdk.at_output == {"done": ["sure"], "doubt": ["unsure"]} and ran["on_the_way"] == 0
+    assert sorted(key for state, keys, _ in sdk.recorded if state == "done" for key in keys) == ["sure", "unsure"]

@@ -31,6 +31,7 @@ a canvas with saves_outputs on. After a change: restart the worker (it registers
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import COMMON
 
 #: Seconds until it looks again while there is still work
 SOON = 60
@@ -38,7 +39,7 @@ SOON = 60
 SPEC = {
     "key": "ext:template",
     "title": "Template (SDK)",
-    "scope": ["leads", "competitors"],        # the pipelines whose toolbox offers it
+    "scope": COMMON,        # the pipelines whose toolbox offers it
     "about": "One line in product words: what it does with what comes in.",
     # "asks_first": True,                     # it spends or deletes: placed switched off
     "inputs": [{"key": "terms", "label": "Search terms", "accepts": "search_term"}],

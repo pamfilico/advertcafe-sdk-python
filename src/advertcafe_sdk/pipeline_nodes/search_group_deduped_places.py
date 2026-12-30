@@ -23,6 +23,7 @@ joined listings too (only reported, for comparing).
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import COMMON
 
 #: Seconds until it looks again: soon while results still wait to be keyed, else every few minutes
 SOON = 60
@@ -38,7 +39,7 @@ def chosen_groups(settings: dict) -> dict:
 SPEC = {
     "key": "ext:search_group_deduped_places",
     "title": "Search group: deduped places (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": COMMON,
     "about": "The places a Places search group found, each place once. Makes no lead, merges nothing. Runs outside "
              "core.",
     "help": "Works from what \"Dedup places\" saved. A place found by several search terms counts once, e.g. Lutar "

@@ -15,6 +15,7 @@ Every run reads each one's status again, so one a person marks on the page moves
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import COMPETITORS
 
 STATUSES = ("qualified", "candidate", "rejected")
 NEW_PER_RUN = 500
@@ -30,7 +31,7 @@ def scores(*values: float) -> list[dict]:
 SPEC = {
     "key": "ext:mark_competitors",
     "title": "Mark competitors (SDK)",
-    "scope": ["competitors"],
+    "scope": COMPETITORS,
     "about": "Qualified, candidate or rejected, from the homepage score.",
     "help": "Connect Competitor homepage score → \"Scored\". What a person marked on the Competitors page is never changed.",
     "icon": "filter",

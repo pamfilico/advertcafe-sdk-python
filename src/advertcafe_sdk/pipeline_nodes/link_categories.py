@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
 from advertcafe_sdk.rules import all_of, any_of, fact, has_page, not_, rule
+from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Kinds of links that are a page of the business on a social network
 SOCIAL_KINDS = ["facebook", "instagram", "tiktok", "linkedin", "x_twitter", "youtube", "linktree"]
@@ -45,7 +46,7 @@ OTHERWISE = "no_website"
 SPEC = {
     "key": "ext:link_categories",
     "title": "Link categories (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": LEADS,
     "about": "What kind of link does the lead have? Runs outside core.",
     "icon": "own_website",
     "inputs": [{"key": "leads", "label": "Leads", "accepts": "lead"}],

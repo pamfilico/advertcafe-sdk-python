@@ -30,6 +30,7 @@ import hashlib
 import time
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 KIND = "places"
 #: Searched terms whose places one run adds to "places"
@@ -54,7 +55,7 @@ def spec_for(kind: str) -> dict:
     return {
     "key": f"ext:search_group_{kind}",
     "title": f"Search group: {kind} (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": LEADS,
     "about": f"Which {words['name']} search terms to search, how many and how deep; and what was found for them. "
              "Spends nothing itself. Runs outside core.",
     "icon": words["icon"],

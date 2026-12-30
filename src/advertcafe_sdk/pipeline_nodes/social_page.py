@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from advertcafe_sdk.links import kind_of
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import COMMON
 
 #: Items per run (advert.cafe gives at most 1,000 a call)
 PER_RUN = 1000
@@ -35,7 +36,7 @@ PLATFORMS = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok
 SPEC = {
     "key": "ext:social_page",
     "title": "Social page (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": COMMON,
     "about": "Which platform is each social link on? Facebook, Instagram, TikTok … Nothing is opened. Runs outside "
              "core.",
     "help": "Connect Clean links' \"Social page\". Then Facebook breakdown or Instagram breakdown says which links are "

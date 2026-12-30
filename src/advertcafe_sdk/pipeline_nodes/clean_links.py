@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from advertcafe_sdk.links import kind_of
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import COMMON
 
 #: Items per run (advert.cafe gives at most 1,000 a call)
 PER_RUN = 1000
@@ -36,7 +37,7 @@ SOON = 60
 SPEC = {
     "key": "ext:clean_links",
     "title": "Clean links (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": COMMON,
     "about": "What kind of link does each result have? Own website, social page, listing, Google redirect … "
              "Changes nothing. Runs outside core.",
     "icon": "clean",

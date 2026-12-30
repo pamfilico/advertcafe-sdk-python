@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
 from advertcafe_sdk.pipeline_nodes.serper_credits import why_serper_cannot_search
+from advertcafe_sdk.pipeline_nodes.scopes import COMPETITORS
 
 #: Terms sent in one run
 SEND_PER_RUN = 25
@@ -33,7 +34,7 @@ def spec_for(kind: str) -> dict:
     return {
         "key": f"ext:serper_competitor_{kind}",
         "title": f"Serper: competitor {kind} (SDK)",
-        "scope": ["competitors"],
+        "scope": COMPETITORS,
         "about": f"Searches the search terms it is given on {KIND_NAMES[kind]}, with or without a country, and saves "
                  "what came back as competitor results. Decides nothing.",
         "asks_first": True,

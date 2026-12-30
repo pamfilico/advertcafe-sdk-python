@@ -27,6 +27,7 @@ Spends nothing and writes no lead, so it has no switch: it runs once placed.
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import COMMON
 
 #: Places one run takes (advert.cafe keys at most 1,000 per call)
 PER_RUN = 1000
@@ -38,7 +39,7 @@ OUTPUTS = {"grouped": "deduped", "not_keyed": "not_deduped"}
 SPEC = {
     "key": "ext:dedup_places",
     "title": "Dedup places by cid (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": COMMON,
     "about": "Each place once, by its Google Maps listing (cid). Makes no lead, merges nothing. Runs outside core.",
     "help": "Connect one or more Search group: places' \"Places\" (Croatia, Greece …): it dedups what comes in. Lutar "
             "found by \"rent a car split\" and \"car hire split\" is one place. Its \"Deduped places\" can go into "

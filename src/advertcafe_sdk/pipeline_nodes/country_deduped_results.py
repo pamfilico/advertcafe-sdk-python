@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
 from advertcafe_sdk.pipeline_nodes.search_group_deduped_places import LOOK_AGAIN, SOON
+from advertcafe_sdk.pipeline_nodes.scopes import COMMON
 
 OUTPUTS = {name: name for name in ("website", "facebook", "instagram", "other_social", "directory", "maps_only",
                                    "not_deduped")}
@@ -24,7 +25,7 @@ OUTPUTS = {name: name for name in ("website", "facebook", "instagram", "other_so
 SPEC = {
     "key": "ext:country_deduped_results",
     "title": "Country: deduped results (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": COMMON,
     "about": "A country's places and search results, each business once, by what it has. Makes no lead. Runs outside "
              "core.",
     "help": "A search result joins the Maps place with the same website, e.g. Lutar on Maps and lutar.hr/en. A website "

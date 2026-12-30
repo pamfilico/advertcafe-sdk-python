@@ -33,6 +33,11 @@ class Competitors(Namespace):
         return self._t.post(f"{self._home(client)}/steps/{seg(step)}",
                             {"competitor_ids": competitor_ids, "start": start, "retry_failed": retry_failed})
 
+    def moved(self, step: str, node_id: str, *, client: str | None = None) -> list[str]:
+        """The competitors at the node's outputs whose step has ended again since they were put there, at most 200.
+        Example: at "failed", but the website is saved since."""
+        return self._t.get(f"{self._home(client)}/steps/{seg(step)}/moved", params={"node_id": node_id})["competitor_ids"]
+
     def mark(self, competitor_ids: list[str], status: str, *, client: str | None = None) -> dict:
         return self._t.post(f"{self._home(client)}/status", {"competitor_ids": competitor_ids, "status": status})
 

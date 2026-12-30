@@ -22,6 +22,7 @@ cannot "hold only what comes in": its items are results, the output's are compet
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import COMPETITORS
 
 #: Results per run, and seconds until it looks again
 PER_RUN = 500
@@ -32,7 +33,7 @@ DEFAULT_STATUS = "candidate"
 SPEC = {
     "key": "ext:create_competitor",
     "title": "Create competitor (SDK)",
-    "scope": ["competitors"],
+    "scope": COMPETITORS,
     "about": "Saves each search result as a competitor, one per website.",
     "help": "Connect Result score threshold's \"Above threshold\". Two pages of one website, for example "
             "toprentapp.com/it and toprentapp.com/pricing, are one competitor. A website that is a competitor already "

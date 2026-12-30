@@ -17,7 +17,11 @@ import os
 
 from advertcafe_sdk import config, rc
 from advertcafe_sdk.auth import Auth
+from advertcafe_sdk.branding import Branding
+from advertcafe_sdk.brief import Brief
+from advertcafe_sdk.client_groups import ClientGroups
 from advertcafe_sdk.clients import Clients
+from advertcafe_sdk.competitor_setup import CompetitorSetup
 from advertcafe_sdk.competitors import Competitors
 from advertcafe_sdk.content import Content
 from advertcafe_sdk.crawlfast import Crawlfast
@@ -65,6 +69,14 @@ class AdvertcafeApiClient:
         self.crawlfast = Crawlfast(self._transport, client_id)
         #: The clients the key's user may work for.
         self.clients = Clients(self._transport, client_id)
+        #: The folders clients are shown in.
+        self.client_groups = ClientGroups(self._transport, client_id)
+        #: What the client sells and to whom, and its product's features.
+        self.brief = Brief(self._transport, client_id)
+        #: Colours, logo, sender, and the words templates fill in.
+        self.branding = Branding(self._transport, client_id)
+        #: What competitor research starts from: who competes, our own prices.
+        self.competitor_setup = CompetitorSetup(self._transport, client_id)
         #: Audit runs, actions, target searches, the offering.
         self.seo = Seo(self._transport, client_id)
         #: Pages written and published in advert.cafe, and the JSON a site renders.

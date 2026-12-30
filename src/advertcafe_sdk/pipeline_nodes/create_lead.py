@@ -26,6 +26,7 @@ full runs keep coming, so the card moves at each run.
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Items made into leads (and leads labelled) per run, and seconds until it looks again while more wait
 PER_RUN = 500
@@ -38,7 +39,7 @@ DEFAULT_STATUS = "candidate"
 SPEC = {
     "key": "ext:create_lead",
     "title": "Create lead (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": LEADS,
     "about": "Makes a lead of each item, a candidate for the lead nodes after it. Runs outside core.",
     "help": "Connect Clean links' \"Own website\" (or any items). Each item becomes one lead, once. Example: Sub Rosa "
             "(subrosa.rent), car leasing in Split, becomes a candidate with its phone, address and website.",

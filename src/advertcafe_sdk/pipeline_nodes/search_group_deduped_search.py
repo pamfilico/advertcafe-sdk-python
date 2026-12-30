@@ -16,11 +16,12 @@ from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
 from advertcafe_sdk.pipeline_nodes.search_group_deduped_places import LOOK_AGAIN, OUTPUTS, SOON, chosen_groups
+from advertcafe_sdk.pipeline_nodes.scopes import COMMON
 
 SPEC = {
     "key": "ext:search_group_deduped_search",
     "title": "Search group: deduped search (SDK)",
-    "scope": ["leads", "competitors"],
+    "scope": COMMON,
     "about": "The websites a Google Search group found, each once. Makes no lead, merges nothing. Runs outside core.",
     "help": "Works from what \"Dedup search\" saved. Every page of one site counts once, e.g. lutar.hr/en and "
             "lutar.hr/contact.",
