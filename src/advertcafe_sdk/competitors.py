@@ -4,6 +4,7 @@ rejected) and its own steps.
     saved()                              every one nobody rejected, as items [{"key": "<id>", "data": {...}}] (a generator)
     run_step(step, ids, …)               homepage, homepage_contacts, homepage_score, site, site_contacts, features,
                                          pricing, content: started once each, and where each stands
+    advance_market_stage(stage, ids)     one run of one stage of the market table: collect, rows, place, ours, kano
     mark(ids, status)                    a pipeline's decision; a person's is never changed
     scores(ids)                          {"<id>": {"homepage_score", "snippet_score", "tier", "status", "status_set_by"}}
 """
@@ -11,6 +12,9 @@ rejected) and its own steps.
 from __future__ import annotations
 
 from advertcafe_sdk.namespace import Namespace, seg
+
+#: A market table run asks the AI several questions at once; each takes up to ~3 minutes
+LONG_RUN_SECONDS = 300
 
 
 class Competitors(Namespace):
@@ -37,6 +41,13 @@ class Competitors(Namespace):
         """The competitors at the node's outputs whose step has ended again since they were put there, at most 200.
         Example: at "failed", but the website is saved since."""
         return self._t.get(f"{self._home(client)}/steps/{seg(step)}/moved", params={"node_id": node_id})["competitor_ids"]
+
+    def advance_market_stage(self, stage: str, competitor_ids: list[str], *, client: str | None = None) -> dict:
+        """One run of one stage of the market table (collect, rows, place, ours, kano): -> {"states": {"<id>": done |
+        waiting | none}, "left": 3100, "cost_usd": 0.06, …}. "not_run": an earlier stage is not finished. Costs AI; up
+        to ~3 minutes."""
+        return self._t.post(f"{self._home(client)}/market-features/{seg(stage)}", {"competitor_ids": competitor_ids},
+                            timeout=LONG_RUN_SECONDS)
 
     def mark(self, competitor_ids: list[str], status: str, *, client: str | None = None) -> dict:
         return self._t.post(f"{self._home(client)}/status", {"competitor_ids": competitor_ids, "status": status})

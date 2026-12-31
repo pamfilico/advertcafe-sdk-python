@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- The features of a market in six small pipeline nodes: Collect features, Make rows, Place features, Add missing rows,
+  Our features, Kano (`pipeline_nodes/market_features.py`). Each does one thing; only qualified competitors count.
+- `sdk.competitors.advance_market_stage(stage, competitor_ids)`: one run of one of those stages.
+
 ## 0.5.0
 
 - What a competitor node reads goes out as its own kind too: outputs that carry `pricing`, `features`, `content`,
