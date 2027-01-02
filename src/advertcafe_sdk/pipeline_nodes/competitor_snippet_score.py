@@ -19,6 +19,7 @@ It scores what comes in and decides nothing with the score. It knows no other no
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import COMPETITORS
 
 SIGNAL = "competitor_snippet"
@@ -31,6 +32,7 @@ SPEC = {
     "key": "ext:competitor_snippet_score",
     "title": "Competitor snippet score (SDK)",
     "scope": COMPETITORS,
+    "category": categories.SCORES,
     "about": "Is this Google result a competitor? Judged from its title and description. Costs AI.",
     "help": "Connect a competitor search group's results. Each result is scored once with the chosen competitor schema; "
             "the score goes on with it. Example: a rental software vendor's own site 0.92, a \"best 10\" list 0.05.",

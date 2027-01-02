@@ -1,7 +1,7 @@
 """Every node is offered on the pipelines its inputs and outputs belong to: leads, competitors, or both (common)."""
 import pytest
 
-from advertcafe_sdk.pipeline_nodes import scopes, worker
+from advertcafe_sdk.pipeline_nodes import categories, scopes, worker
 
 #: Raw nodes that work for leads: competitors have their own (Search group: competitor places, Competitor snippet score, …)
 FOR_LEADS = {"ext:snippet_score", "ext:search_group_places", "ext:search_group_search", "ext:serper_places", "ext:serper_search"}
@@ -24,3 +24,7 @@ def scope_that_fits(spec: dict) -> list[str]:
 
 def test_every_node_is_for_leads_for_competitors_or_common(specs):
     assert {spec["key"]: spec.get("scope") for spec in specs} == {spec["key"]: scope_that_fits(spec) for spec in specs}
+
+
+def test_every_node_says_what_it_is_about(specs):
+    assert {spec["key"]: spec.get("category") for spec in specs if spec.get("category") not in categories.ALL} == {}

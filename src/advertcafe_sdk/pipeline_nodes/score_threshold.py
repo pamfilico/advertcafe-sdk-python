@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
 from advertcafe_sdk.rules import data, rule, score
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import COMMON, LEADS as LEADS_ONLY
 
 DEFAULT_SCORE = "lead_snippet:latest"
@@ -30,6 +31,7 @@ LEADS_SPEC = {
     "key": "ext:score_threshold",
     "title": "Score threshold (SDK)",
     "scope": LEADS_ONLY,
+    "category": categories.SCORES,
     "about": "Sorts leads by the score they have: above or below the threshold.",
     "help": "Connect a score node's \"Scored\". Choose the score and the threshold; changing them only sorts again, "
             "nothing is scored or paid for.",
@@ -51,6 +53,7 @@ RESULTS_SPEC = {
     "key": "ext:result_score_threshold",
     "title": "Result score threshold (SDK)",
     "scope": COMMON,
+    "category": categories.SCORES,
     "about": "Sorts search results by their score: above or below the threshold.",
     "help": "Connect a snippet score node's \"Scored\". Changing the threshold only sorts again, nothing is scored or "
             "paid for.",

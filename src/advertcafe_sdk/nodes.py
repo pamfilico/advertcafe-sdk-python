@@ -244,6 +244,14 @@ class Nodes(Namespace):
         -> {"added": 3, "removed": 1, "items": 151}"""
         return self._t.put(f"{self._node(node_id, client)}/outputs/{seg(output)}/items", {"of_output": of_output})
 
+    def place_found(self, node_id: str, what: str, competitor_ids: list[str], outputs: dict, *,
+                    client: str | None = None) -> dict:
+        """Outputs that carry "sitemap" or "link": what was found at these competitors (at most 10), one item each, placed
+        by advert.cafe in place of what was there of them. ``what``: "sitemaps", outputs {"sitemaps": "<output>"}, or
+        "sitemap_links", outputs {"crawled": …, "not_crawled": …}. -> {"crawled": 96, "not_crawled": 1204}"""
+        return self._t.put(f"{self._node(node_id, client)}/found-items",
+                           {"what": what, "competitor_ids": competitor_ids, "outputs": outputs})
+
     def outputs(self, node_id: str, *, client: str | None = None) -> dict:
         """The node, each output's label, carries and count, and ``total`` (the outputs' sum when they split one set,
         e.g. a search group's to run + completed; else None)."""

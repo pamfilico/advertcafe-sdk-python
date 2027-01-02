@@ -38,6 +38,7 @@ import json
 import requests
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import COMMON
 
 PROVIDER = "google_redirect_resolver"
@@ -57,6 +58,7 @@ SPEC = {
     "key": "ext:resolve_redirects",
     "title": "Resolve Google redirects (SDK)",
     "scope": COMMON,
+    "category": categories.RESULTS,
     "about": "Finds the real site behind each Google redirect and puts it in the search result. Runs outside core.",
     "help": "Connect Clean links' \"Google redirect\". Each address such as google.com/goto?url=… is opened once; "
             "the site it leads to replaces it in the saved result.",

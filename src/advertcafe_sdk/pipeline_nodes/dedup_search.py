@@ -22,12 +22,14 @@ from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
 from advertcafe_sdk.pipeline_nodes import dedup_places
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import COMMON
 
 SPEC = {
     "key": "ext:dedup_search",
     "title": "Dedup search (SDK)",
     "scope": COMMON,
+    "category": categories.RESULTS,
     "about": "Saves what tells each search result apart: its website, social page or directory page. Makes no lead, "
              "merges nothing. Runs outside core.",
     "help": "Connect Search group: search's \"Search results\". \"Search group: deduped search\" then counts each "

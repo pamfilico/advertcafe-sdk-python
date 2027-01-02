@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- Three nodes for what a competitor's website says of itself: robots.txt, Sitemaps (the ones inside a sitemap too) and
+  Sitemap links (crawled, not crawled yet). No AI, no page is crawled. Their outputs carry two new kinds, `sitemap` and
+  `link`, several per competitor; `sdk.nodes.place_found` fills them. Needs an advert.cafe server that knows them.
+- Every node says what it is about: `category` in its spec, one of `pipeline_nodes/categories.py` ("features", "pricing",
+  "search", …). advert.cafe's toolbox lists it under that heading.
+- The six market feature nodes say what they do. Collect features is now Gather raw features; Make rows, List normalized
+  features; Place features, Match raw to normalized features; Add missing rows, Add missed features; Our features, Mark what we
+  have; Kano, Classify features by Kano. Their keys are the same.
+
 ## 0.6.0
 
 - The features of a market in six small pipeline nodes: Collect features, Make rows, Place features, Add missing rows,

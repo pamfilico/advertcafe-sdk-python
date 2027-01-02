@@ -24,7 +24,7 @@
     homepage_score.NODE          Homepage score                each lead sorted by its homepage score; on: unscored sent to AI
     create_competitor.NODE       Create competitor (SDK)      each search result a competitor, one per website
     saved_competitors.NODE      Saved competitors (SDK)      every competitor nobody rejected, those of before too
-    competitor_steps.HOMEPAGE, HOMEPAGE_CONTACTS, HOMEPAGE_METADATA, HOMEPAGE_SCORE, SITE, SITE_CONTACTS, SITE_METADATA, SOCIALS, SITE_SOCIALS, FEATURES, PRICING, CONTENT
+    competitor_steps.HOMEPAGE, HOMEPAGE_CONTACTS, HOMEPAGE_METADATA, HOMEPAGE_SCORE, SITE, SITE_CONTACTS, SITE_METADATA, SOCIALS, SITE_SOCIALS, ROBOTS, SITEMAPS, SITEMAP_LINKS, FEATURES, PRICING, CONTENT
                                  one step each: scrape the home page, its contacts, score it, scrape every page,
                                  contacts again, features, prices, blog and content; on: done
     mark_competitors.NODE       Mark competitors (SDK)       qualified, candidate or rejected from the homepage score;

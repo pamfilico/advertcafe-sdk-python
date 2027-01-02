@@ -21,6 +21,7 @@ crawl and crawlfast repos and node needs to be http independent". Put it after "
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Leads per run, and seconds until it looks again
@@ -32,6 +33,7 @@ SPEC = {
     "key": "ext:scrape_homepage",
     "title": "Scrape homepage (SDK)",
     "scope": LEADS,
+    "category": categories.WEBSITE,
     "about": "Asks for the homepage of each lead that comes in, once, from crawlfast or the crawl service.",
     "help": "Connect \"Not crawled\" from Crawled already? (crawlfast). Each lead's website, for example "
             "subrosa.rent, is crawled once; the page is kept in crawlfast, and Crawled already? sorts the lead again "

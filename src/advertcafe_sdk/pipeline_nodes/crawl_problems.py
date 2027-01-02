@@ -16,6 +16,7 @@ Why (owner, 2026-12-27: "CREATE A NODE THAT BREAKS DOWN THE PROBLEMS"): "Crawled
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Leads per run (one crawlfast call), and seconds until it looks again
@@ -32,6 +33,7 @@ SPEC = {
     "key": "ext:crawl_problems",
     "title": "Crawl problems (SDK)",
     "scope": LEADS,
+    "category": categories.WEBSITE,
     "about": "Why crawlfast could not get the lead's website, one output per kind of problem. Reads only.",
     "help": "Connect Crawled already? → \"Crawled, with problems\". Each lead is looked up in crawlfast again and put at "
             "the kind of its problem, with crawlfast's reason, for example \"http 503\".\n\nA bot check or an empty "

@@ -21,6 +21,7 @@ manually mark status instead of deleting them for now".
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Leads per run, and seconds until it looks again while more wait
@@ -34,6 +35,7 @@ SPEC = {
     "key": "ext:mark_leads",
     "title": "Mark leads (SDK)",
     "scope": LEADS,
+    "category": categories.LEADS,
     "about": "Gives the leads that come in a status, such as rejected. Deletes nothing. Runs outside core.",
     "help": "Connect Score threshold's \"Below\" and choose \"rejected\": the leads under the threshold are marked rejected "
             "and stay, for a look later. A lead you marked prospect, or one that was contacted, keeps its status.",

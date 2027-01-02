@@ -15,6 +15,7 @@ run after.
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Seconds until it looks again: soon while leads wait for their score, else once a minute
@@ -27,6 +28,7 @@ SPEC = {
     "key": "ext:homepage_score",
     "title": "Homepage score (SDK)",
     "scope": LEADS,
+    "category": categories.SCORES,
     "about": "Does the homepage look like a business you want? Scores each lead's saved homepage with AI.",
     "help": "Connect Crawled already? → \"Homepage, checked good\" (and \"Whole website, checked good\"). Switched on, "
             "each lead without a homepage score is scored once with the chosen schema, from the homepage crawlfast "

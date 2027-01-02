@@ -23,6 +23,7 @@ is on the way or waits, so the card moves at each run (the canvas recounts when 
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Items sent per run, and seconds until it looks again while answers are on the way or items wait
@@ -34,6 +35,7 @@ SPEC = {
     "key": "ext:snippet_score",
     "title": "Snippet score (SDK)",
     "scope": LEADS,
+    "category": categories.SCORES,
     "about": "Does Google's title and description look like a business you want? Costs AI. Runs outside core.",
     "help": "Connect Clean links' \"Own website\". Each item is scored once with the chosen schema; the score goes on "
             "with the item. Example: Sub Rosa (subrosa.rent), car leasing in Split, 0.92.",

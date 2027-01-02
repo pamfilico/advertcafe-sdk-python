@@ -9,7 +9,7 @@ class FakeSdk:
         self.waiting, self.sent = list(waiting), list(sent)
         self.states, self.found, self.placed = states or {}, scores or {}, placed or {}
         self.asked, self.at_output, self.recorded, self.marked = [], {}, [], []
-        self.moved_keys, self.filled = [], []
+        self.moved_keys, self.filled, self.found_placed, self.data = [], [], [], {}
         self.nodes = self.competitors = self
         self.serper = type("Serper", (), {"competitors_from_results": self})()
 
@@ -29,6 +29,7 @@ class FakeSdk:
 
     def add_items(self, node_id, output, items, moves=False):
         self.at_output.setdefault(output, []).extend(item["key"] for item in items)
+        self.data.update({item["key"]: item["data"] for item in items})
 
     def record_items(self, node_id, keys, state, reason=None):
         self.recorded.append((state, keys, reason))
@@ -43,6 +44,10 @@ class FakeSdk:
     def fill_answers(self, node_id, output, of_output):
         self.filled.append((output, of_output))
         return {"items": 1}
+
+    def place_found(self, node_id, what, keys, outputs):
+        self.found_placed.append((what, keys, list(outputs)))
+        return {output: len(keys) for output in outputs}
 
     def read_all(self, node_id, output):
         return [{"key": key} for key in self.placed.get(output, [])]
@@ -103,7 +108,7 @@ def test_every_saved_competitor_goes_out():
 
 def test_each_step_is_one_node_of_competitor_pipelines_only():
     specs = [node.spec for node in competitor_steps.NODES]
-    assert len({spec["key"] for spec in specs}) == 18
+    assert len({spec["key"] for spec in specs}) == 21
     assert all(spec["scope"] == ["competitors"] and spec["asks_first"] for spec in specs)
 
 
@@ -133,3 +138,19 @@ def test_what_the_small_models_are_not_sure_of_goes_out_for_the_strong_one():
     ran = competitor_steps.PRICE_CHECK.tick(sdk, ON)
     assert sdk.at_output == {"done": ["sure"], "doubt": ["unsure"]} and ran["on_the_way"] == 0
     assert sorted(key for state, keys, _ in sdk.recorded if state == "done" for key in keys) == ["sure", "unsure"]
+
+
+def test_the_links_of_a_sitemap_are_placed_before_their_competitor():
+    sdk = FakeSdk(["read", "slow"], ["gone"], states={
+        "read": {"state": "done", "count": 3, "crawled": 1, "not_crawled": 2}, "slow": {"state": "asked"},
+        "gone": {"state": "failed", "reason": "Its sitemaps were not read yet."}})
+    ran = competitor_steps.SITEMAP_LINKS.tick(sdk, ON)
+    assert sdk.found_placed == [("sitemap_links", ["read"], ["crawled", "not_crawled"]), ("sitemap_links", ["gone"], ["crawled", "not_crawled"])]
+    assert sdk.at_output == {"done": ["read"], "failed": ["gone"]} and ran["on_the_way"] == 1
+    assert sdk.data["read"]["not_crawled"] == 2
+
+
+def test_sitemaps_and_links_are_kinds_of_their_own():
+    carries = {one["key"]: one["carries"] for node in (competitor_steps.SITEMAPS, competitor_steps.SITEMAP_LINKS)
+               for one in node.spec["outputs"] if one.get("overlaps")}
+    assert carries == {"sitemaps": "sitemap", "crawled": "link", "not_crawled": "link"}

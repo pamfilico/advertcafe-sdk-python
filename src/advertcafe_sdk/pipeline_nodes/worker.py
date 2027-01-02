@@ -63,6 +63,9 @@ def nodes(api_url: str) -> list[ExternalNode]:
     if env("CRAWL_SERVICE_API_KEY"):
         crawl = resolve_redirects.CrawlService(env("CRAWL_SERVICE_URL") or CRAWL_URL, env("CRAWL_SERVICE_API_KEY"))
         found.append(resolve_redirects.node(crawl))
+    # The toolbox lists the nodes of one category in this order: as they follow each other in a pipeline
+    for place, node in enumerate(found):
+        node.spec["place"] = place
     return found
 
 

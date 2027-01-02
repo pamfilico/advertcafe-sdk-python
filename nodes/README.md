@@ -1,7 +1,7 @@
 # Pipeline nodes
 
 Pipeline nodes whose work runs outside advert.cafe and talks to it only through this SDK. advert.cafe draws them in
-the canvas toolbox under **External**, connects them, counts their outputs, and decides when each one runs. The code
+the canvas toolbox under the heading of their `category`, connects them, counts their outputs, and decides when each one runs. The code
 lives in `src/advertcafe_sdk/pipeline_nodes/`.
 
 | node | key | takes in | gives | spends |
@@ -30,7 +30,7 @@ either: pamfilico-jobs reads `JOBS_API_URL` / `JOBS_API_KEY` from the environmen
 
 A module in `pipeline_nodes/` with:
 
-- `SPEC`: the key (`ext:<lowercase_name>`), title, inputs, outputs, settings (see core's
+- `SPEC`: the key (`ext:<lowercase_name>`), title, scope, category, inputs, outputs, settings (see core's
   `lib/pipelines/external/spec.py`);
 - `tick(sdk, node) -> dict`: one run for one placed node. Return `"again_in": <seconds>` when there is more to do;
   leave it out and it runs again in an hour, or as soon as its input changes;

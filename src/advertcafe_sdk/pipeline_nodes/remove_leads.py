@@ -18,6 +18,7 @@ Why (owner, 2026-12-26): "everyplace should not become a lead … a node that cl
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Leads per run, and seconds until it looks again while more wait
@@ -30,6 +31,7 @@ SPEC = {
     "key": "ext:remove_leads",
     "title": "Remove leads (SDK)",
     "scope": LEADS,
+    "category": categories.LEADS,
     "about": "Deletes the leads that come in, except prospect and above. Raw results stay. Runs outside core.",
     "help": "Connect Score threshold's \"Below\". Example: a lead whose snippet score is under the threshold comes in "
             "and is deleted as a lead; its place stays in the raw results. A lead you marked prospect stays.",

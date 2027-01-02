@@ -20,6 +20,7 @@ and the card moves as the answers come back.
 from __future__ import annotations
 
 from advertcafe_sdk.node_runtime import ExternalNode
+from advertcafe_sdk.pipeline_nodes import categories
 from advertcafe_sdk.pipeline_nodes.scopes import LEADS
 
 #: Seconds until it looks again: soon while leads wait, else once a minute
@@ -53,6 +54,7 @@ def node_of_what(what: str) -> ExternalNode:
         "key": f"ext:extract_{what}",
         "title": f"Extract {word} (SDK)",
         "scope": LEADS,
+        "category": categories.WEBSITE if what in ("logos", "cms") else categories.CONTACTS,
         "about": about,
         "help": help_text + "\n\nNothing comes out of it: each lead read is counted as done (also when nothing was "
                             "found), or failed when its pages cannot be read. The lead keeps what was found.",
