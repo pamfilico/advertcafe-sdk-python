@@ -44,6 +44,7 @@ SPEC = {
     "category": categories.SEARCH,          # what it is about: its heading in the toolbox
     "about": "One line in product words: what it does with what comes in.",
     # "asks_first": True,                     # it spends or deletes: placed switched off
+    # "has_switch": True,                     # no inputs, and a person may stop it: placed switched on
     "inputs": [{"key": "terms", "label": "Search terms", "accepts": "search_term"}],
     "outputs": [
         {"key": "done", "label": "Search terms done", "carries": "search_term",

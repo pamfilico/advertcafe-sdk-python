@@ -79,6 +79,15 @@ def test_the_same_place_from_two_terms_is_two_items():
     assert search_group_places.item_key("a", place) != search_group_places.item_key("b", place)
 
 
+def test_every_search_group_node_can_be_switched_off():
+    from advertcafe_sdk.pipeline_nodes import (search_group_competitors, search_group_deduped_places,
+                                               search_group_deduped_search)
+    specs = [search_group_places.spec_for("places"), search_group_places.spec_for("search"),
+             search_group_competitors.spec_for("places"), search_group_competitors.spec_for("search"),
+             search_group_deduped_places.SPEC, search_group_deduped_search.SPEC]
+    assert all(spec["has_switch"] is True and not spec.get("asks_first") for spec in specs)  # placed switched on
+
+
 def test_the_search_pair_is_the_places_pair_for_google_search():
     group, serper = search_group_places.spec_for("search"), serper_places.spec_for("search")
     assert group["key"] == "ext:search_group_search" and serper["key"] == "ext:serper_search"

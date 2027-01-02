@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.9.0
+
+- Every search group node has an on/off switch (`"has_switch": True` in its spec), placed switched on. Off, it hands out
+  no search terms and passes nothing on. The ones already on a canvas stay on. Needs an advert.cafe server that knows
+  `has_switch`; an older one runs them always, as before.
+
 ## 0.8.1
 
 - Dedup places also works through the results left at its "Not deduped yet", up to 1,000 a run.

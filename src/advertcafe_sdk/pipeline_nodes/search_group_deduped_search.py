@@ -28,6 +28,7 @@ SPEC = {
     "help": "Works from what \"Dedup search\" saved. Every page of one site counts once, e.g. lutar.hr/en and "
             "lutar.hr/contact.",
     "icon": "search_group_serper_results",
+    "has_switch": True,
     "inputs": [],
     "outputs": [
         {"key": "deduped", "label": "Deduped results", "carries": "item",

@@ -12,6 +12,8 @@ search, how many a run and how deep; and what was found for them. Spends nothing
     the batch searched or given up on          the next terms never handed, in run order, become "to run"
     searched terms not given yet               their saved competitor results added to "results", 500 terms a run
 
+Switched off (the card's switch; placed on): advert.cafe does not run it, as Search group: places.
+
 It knows no other node: what it hands on is a list of terms with their "pages"; what it reads back is advert.cafe's
 competitor results (sdk.serper.competitor_places / competitor_search), whoever saved them. Never a lead's results.
 """
@@ -41,7 +43,10 @@ def spec_for(kind: str) -> dict:
         "category": categories.SEARCH,
         "about": f"Which {KIND_NAMES[kind]} terms of a competitor search group to search, how many and how deep; and "
                  "what was found for them. Spends nothing itself.",
+        "help": "Switch it off to stop this country or search group. The batch already sent is still searched; its "
+                "results wait here until you switch it on again.",
         "icon": "search_group_serper_results",
+        "has_switch": True,
         "inputs": [],
         "outputs": [
             {"key": "to_run", "label": "Search terms to run now", "carries": "search_term", "passes": ["pages"],

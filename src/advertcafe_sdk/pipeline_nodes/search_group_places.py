@@ -20,6 +20,9 @@ Spends nothing itself.
     Pages per term changed                           "to run" passes the new value; advert.cafe makes the next
                                                      node due
 
+Switched off (the card's switch; placed on): advert.cafe does not run it. No new batch goes out and no finds are
+passed on; the batch already out is still searched, and its finds are passed on once it is on again.
+
 The node after "to run" (Serper: places) knows only what it is given: the terms and their "pages". It never decides
 what to search. advert.cafe also never hands it a term searched before (zero risk of paying twice).
 """
@@ -60,7 +63,10 @@ def spec_for(kind: str) -> dict:
     "category": categories.SEARCH,
     "about": f"Which {words['name']} search terms to search, how many and how deep; and what was found for them. "
              "Spends nothing itself. Runs outside core.",
+    "help": "Switch it off to stop this country or search group. The batch already sent is still searched; its "
+            "results wait here until you switch it on again.",
     "icon": words["icon"],
+    "has_switch": True,  # no "enabled" check in tick: switched off, advert.cafe does not run it
     "inputs": [],
     "outputs": [
         {"key": "to_run", "label": "Search terms to run now", "carries": "search_term", "passes": ["pages"],

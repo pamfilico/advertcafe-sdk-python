@@ -46,6 +46,7 @@ SPEC = {
     "help": "Works from what \"Dedup places\" saved. A place found by several search terms counts once, e.g. Lutar "
             "found by \"rent a car split\" and \"car hire split\".",
     "icon": "search_group_serper_results",
+    "has_switch": True,
     "inputs": [],
     "outputs": [
         {"key": "deduped", "label": "Deduped places", "carries": "item",
