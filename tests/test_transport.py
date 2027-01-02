@@ -167,3 +167,19 @@ def test_connection_error_is_retried_then_raised():
     with pytest.raises(AdvertcafeError):
         sdk.request("GET", "/things")
     assert len(session.calls) == 2
+
+
+@pytest.mark.parametrize("method, calls", [("GET", 2), ("PUT", 1), ("POST", 1)])
+def test_only_a_read_is_sent_again_when_no_answer_came_in_time(method, calls):
+    """The server may still be working on a write: a second copy would run beside the first."""
+    late = requests.ReadTimeout("read timed out")
+    sdk, session = sdk_with([late, late], retries=2)
+    with pytest.raises(AdvertcafeError):
+        sdk.request(method, "/things")
+    assert len(session.calls) == calls
+
+
+def test_a_write_that_never_reached_the_server_is_sent_again():
+    sdk, session = sdk_with([requests.ConnectTimeout("no route"), ok("done")], retries=2)
+    assert sdk.request("PUT", "/things") == "done"
+    assert len(session.calls) == 2

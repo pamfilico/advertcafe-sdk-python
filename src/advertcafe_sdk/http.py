@@ -78,7 +78,8 @@ class Transport:
 
     def request(self, method: str, path: str, *, json_body: dict | None = None,
                 params: dict | None = None, timeout: int | None = None) -> Any:
-        """One call, retried on the statuses where a retry can help. Returns the envelope's `data`."""
+        """One call, retried on the statuses where a retry can help, and when advert.cafe was not reached; a write
+        that ran out of time is not sent again. Returns the envelope's `data`."""
         last_error: Exception | None = None
         for attempt in range(1, self.retries + 1):
             started = time.perf_counter()
@@ -89,7 +90,10 @@ class Transport:
                 )
             except requests.RequestException as exc:
                 last_error = AdvertcafeError(f"could not reach {self.api_url}: {exc}")
-                if attempt < self.retries:
+                # A write that got no answer in time is probably still running there: sent again, both run at once
+                # (2027-01-02: three copies of one two-minute write kept advert.cafe's two workers busy)
+                still_running = isinstance(exc, requests.ReadTimeout) and method.upper() != "GET"
+                if attempt < self.retries and not still_running:
                     time.sleep(min(2 ** attempt, 8))
                     continue
                 raise last_error from exc

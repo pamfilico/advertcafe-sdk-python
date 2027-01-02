@@ -8,8 +8,8 @@ WE ARE NOT converting or merging yet to leads"). Its "Deduped places" can go on 
 Greece connected did not reach its outputs while it read a country setting).
 
     SPEC        input "places" (items: Search group: places' "Places"), outputs "deduped" and "not_deduped"
-    tick(sdk, node)   one run. Example: {"keyed": 1000, "keys": 2840, "no_saved_result": 0, "places": 3483,
-                      "not_deduped": 0, "again_in": 30}
+    tick(sdk, node)   one run. Example: {"keyed": 1000, "keys": 2840, "no_saved_result": 0, "keyed_late": 0,
+                      "places": 3483, "not_deduped": 0, "again_in": 30}
 
     an item that comes in                                    it does
     -------------------------------------------------------  ----------------------------------------------------
@@ -17,7 +17,10 @@ Greece connected did not reach its outputs while it read a country setting).
     has no result_id                                          every saved result of its search term keyed (its
                                                               place is among them); recorded "done"
     its search term has no saved results at all               recorded "failed", "no saved result": not again
-    then, every run                                           its places, one per cid, at "Deduped places"; results
+    then, every run                                           up to 1,000 results at its "Not deduped yet" keyed
+                                                              too: their item was done before, so nothing else
+                                                              would ever key them (2027-01-02: 16,311 stood there)
+                                                              its places, one per cid, at "Deduped places"; results
                                                               not keyed yet at "Not deduped yet"
     a full run, or results not keyed yet                      looks again in 30 s; else waits for new places
 
@@ -61,11 +64,19 @@ SPEC = {
 def tick(sdk, node: dict) -> dict:
     report = key_coming_in(sdk, node, sdk.serper.lead_places)
     full = report.pop("full")
+    report["keyed_late"] = key_not_deduped(sdk, node)
     # the places of the search terms of what came in (advert.cafe reads them from the lines into this node)
     answer = sdk.nodes.fill_outputs_with_grouped_serper_results(node["id"], "places", "coming_in", OUTPUTS)
     soon = full or answer["not_keyed"]
     return {**report, "places": answer["grouped"], "not_deduped": answer["not_keyed"],
             **({"again_in": SOON} if soon else {})}
+
+
+def key_not_deduped(sdk, node: dict) -> int:
+    """Keys the first results at the node's own "Not deduped yet", whatever left them there. -> how many."""
+    waiting = sdk.nodes.output(node["id"], OUTPUTS["not_keyed"], limit=PER_RUN)["items"]
+    ids = [item["data"]["result_id"] for item in waiting]
+    return sdk.serper.lead_places.key(ids)["keyed"] if ids else 0
 
 
 def key_coming_in(sdk, node: dict, table) -> dict:

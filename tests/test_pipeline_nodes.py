@@ -129,11 +129,16 @@ class FakeDedupSdk:
     """Answers Dedup places' and Search group: deduped places' calls, and remembers them."""
     def __init__(self, items, deduped=None):
         self.calls, self.items, self.deduped = [], items, deduped
+        self.not_deduped = []  # result ids at the node's own "Not deduped yet"
         self.nodes = self
         self.serper = type("Serper", (), {"lead_places": self, "lead_search": self})()
 
     def coming_in(self, node_id, limit=25):
         return self.items[:limit]
+
+    def output(self, node_id, output, after=None, limit=100):
+        assert output == "not_deduped"
+        return {"items": [{"key": f"result:{one}", "data": {"result_id": one}} for one in self.not_deduped[:limit]]}
 
     def found(self, ids):  # every saved result of each search term asked for (only t1 has any)
         saved = {"t1": [{"page": 1, "position": 1, "result_id": "r-t1a"}, {"page": 1, "position": 2, "result_id": "r-t1b"}]}
@@ -164,7 +169,7 @@ def test_dedup_places_keys_every_result_of_an_items_term_and_records_the_rest_fa
     assert ("key", ["r-t1a", "r-t1b", "r1"]) in sdk.calls
     assert ("record_items", "done", ["t0:1", "t1:2", "t1:5"], None) in sdk.calls
     assert ("record_items", "failed", ["t9:3"], "no saved result") in sdk.calls
-    assert done == {"keyed": 3, "keys": 9, "no_saved_result": 1, "places": 3, "not_deduped": 0}
+    assert done == {"keyed": 3, "keys": 9, "no_saved_result": 1, "keyed_late": 0, "places": 3, "not_deduped": 0}
     assert dedup_places.SPEC["inputs"][0]["accepts"] == "item"
     assert "settings" not in dedup_places.SPEC  # it reads its input, never a country setting
 
@@ -177,10 +182,20 @@ def test_dedup_places_by_cid_puts_the_places_of_what_came_in_once_per_cid_at_its
     # its own outputs, so "Deduped places" can be wired into another dedup step; the terms of what came in
     assert ("grouped", "places", "coming_in", {"grouped": "deduped", "not_keyed": "not_deduped"}) in sdk.calls
     assert [one["key"] for one in dedup_places.SPEC["outputs"]] == ["deduped", "not_deduped"]
-    assert done == {"keyed": 0, "keys": 0, "no_saved_result": 0, "places": 3483, "not_deduped": 0}
+    assert done == {"keyed": 0, "keys": 0, "no_saved_result": 0, "keyed_late": 0, "places": 3483, "not_deduped": 0}
     # results not keyed yet: it looks again soon
     sdk.deduped = {"grouped": 3480, "not_keyed": 3, "results": 94839}
     assert dedup_places.tick(sdk, {"id": "n1", "settings": {}})["again_in"] == dedup_places.SOON
+
+
+def test_dedup_places_keys_results_left_at_not_deduped_though_nothing_new_comes_in():
+    from advertcafe_sdk.pipeline_nodes import dedup_places
+
+    sdk = FakeDedupSdk([], deduped={"grouped": 2, "not_keyed": 0, "results": 2000})
+    sdk.not_deduped = [f"r{number}" for number in range(1500)]
+    done = dedup_places.tick(sdk, {"id": "n1", "settings": {}})
+    assert done["keyed_late"] == 1000  # one page a run; keyed before the places are worked out again
+    assert [call[0] for call in sdk.calls] == ["key", "grouped"]
 
 
 def test_dedup_search_only_keys_it_has_no_output():

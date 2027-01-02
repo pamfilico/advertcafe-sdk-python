@@ -23,6 +23,9 @@ from __future__ import annotations
 
 from advertcafe_sdk.namespace import Namespace, seg
 
+#: How long grouping a client's saved results may take: 436,000 took 13-18 s (2027-01-02); advert.cafe stops at 120
+GROUPING_SECONDS = 110
+
 
 class Nodes(Namespace):
     def _node(self, node_id: str, client: str | None) -> str:
@@ -92,10 +95,10 @@ class Nodes(Namespace):
         ``outputs["grouped"]`` one item per key (``kind`` "places": a place, the same cid is one place; "search": a
         website, social account or directory page), ``outputs["not_keyed"]`` one per result not keyed yet.
         ``terms_from``: "coming_in" (the search terms of the items at the node's input) or {"country", "search_group"}.
-        -> {"grouped", "not_keyed", "results", "added", "removed"} and "if_any_key_joins" (places) or "redirects"
-        (search). No lead is made or merged."""
+        -> {"grouped", "not_keyed", "results", "added", "removed"} and "redirects" (search). No lead is made or
+        merged."""
         return self._t.put(f"{self._node(node_id, client)}/outputs/grouped-serper-results",
-                           {"kind": kind, "terms_from": terms_from, "outputs": outputs})
+                           {"kind": kind, "terms_from": terms_from, "outputs": outputs}, timeout=GROUPING_SECONDS)
 
     # Off (owner, 2026-12-28: core knows no node): fill_outputs_with_grouped_serper_results.
     # def deduped_places(self, node_id: str, outputs: dict, client: str | None = None) -> dict:

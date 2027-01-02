@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.8.1
+
+- Dedup places also works through the results left at its "Not deduped yet", up to 1,000 a run.
+- A write that got no answer in time is not sent again: the server may still be working on it. Reads still are.
+- `sdk.nodes.fill_outputs_with_grouped_serper_results` waits up to 110 seconds.
+
 ## 0.8.0
 
 - Two nodes: Free email and Competitor free email. Does the business use a free mailbox (Gmail, Outlook, an internet

@@ -5,7 +5,7 @@ lead is made, nothing is merged (owner, 2026-12-23).
     SPEC        settings: Country + Search group (as Search group: places)
                 outputs:  "deduped" (one item per place), "not_deduped" (one per result not keyed yet)
     tick(sdk, node)   one run. Example: {"places": 18170, "not_deduped": 12, "results": 94839,
-                      "if_any_key_joins": 17611, "added": 140, "removed": 152, "again_in": 60}
+                      "added": 140, "removed": 152, "again_in": 60}
 
     one place is                                         so
     ---------------------------------------------------  -----------------------------------------------------------
@@ -16,8 +16,7 @@ lead is made, nothing is merged (owner, 2026-12-23).
                                                          Split airport) stay apart, as in the lead merge
 
 "Deduped places" + "Not deduped yet" is at most the group's Places count (Search group: places' "Places"), less as
-soon as a place was found twice. "if_any_key_joins": how many places there would be if a shared website or phone
-joined listings too (only reported, for comparing).
+soon as a place was found twice.
 """
 
 from __future__ import annotations
