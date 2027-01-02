@@ -110,3 +110,25 @@ def test_offering_get_and_put_unwrap_it():
     assert sdk.seo.offering.put(offering) == offering
     assert sent(session, 0)[:2] == ("GET", f"{BASE}/offering")
     assert sent(session, 1)[:3] == ("PUT", f"{BASE}/offering", {"offering": offering})
+
+
+# ---- Search Console ---------------------------------------------------------------------------------------------
+
+def test_search_console_sends_each_request_to_the_clients_own_site():
+    sdk, session = sdk_with([ok({"site_url": "sc-domain:example.test"}), ok({"rows": []}), ok({"sitemaps": [{"path": "x"}]}),
+                             ok({"verdict": "PASS"}), ok({"submitted": "s"}), ok({"deleted": "s"})])
+    console = sdk.seo.search_console
+    assert console.property() == "sc-domain:example.test"
+    assert console.rows(["query", "page"], days=90) == {"rows": []}
+    assert console.sitemaps() == [{"path": "x"}]
+    assert console.inspect("https://example.test/")["verdict"] == "PASS"
+    console.submit_sitemap("s")
+    console.remove_sitemap("s")
+    site = "https://api.example.test/api/v1/google-search-console/client/client-42"
+    assert [sent(session, i) for i in range(6)] == [
+        ("GET", f"{site}/property", None, None),
+        ("GET", f"{site}/rows", None, {"dimensions": "query,page", "days": 90}),
+        ("GET", f"{site}/sitemaps", None, None),
+        ("POST", f"{site}/inspect", {"url": "https://example.test/"}, None),
+        ("POST", f"{site}/sitemaps", {"feedpath": "s"}, None),
+        ("DELETE", f"{site}/sitemaps", None, {"feedpath": "s"})]

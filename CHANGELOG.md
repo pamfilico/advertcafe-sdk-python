@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+## 0.8.0
+
+- Two nodes: Free email and Competitor free email. Does the business use a free mailbox (Gmail, Outlook, an internet
+  provider) or its own domain? Shown as a column and a filter. No AI.
+- `sdk.signals.save(key, definition, values)`: any node saves a fact of its own about leads or competitors.
+- `sdk.leads.emails(lead_ids)`: the addresses saved on each lead.
+- `advertcafe_sdk.email_providers`: `free_provider_of`, `is_on_website`.
+- These need an advert.cafe server that has the routes.
+- `sdk.seo.search_console`: the client's own site in Google Search Console: `property`, `rows`, `sitemaps`, `inspect`,
+  `submit_sitemap`, `remove_sitemap`. `rows` needs an advert.cafe server that has the route.
+
 ## 0.7.0
 
 - Three nodes for what a competitor's website says of itself: robots.txt, Sitemaps (the ones inside a sitemap too) and

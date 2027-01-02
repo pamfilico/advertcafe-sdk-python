@@ -34,6 +34,7 @@ from advertcafe_sdk.pipelines import Pipelines
 from advertcafe_sdk.search_terms import SearchTerms
 from advertcafe_sdk.seo import Seo
 from advertcafe_sdk.serper import Serper
+from advertcafe_sdk.signals import Signals
 
 
 class AdvertcafeApiClient:
@@ -63,6 +64,8 @@ class AdvertcafeApiClient:
         self.links = Links(self._transport, client_id)
         #: Things advert.cafe does for the client's leads: leads.ask_for_homepages(lead_ids, crawler)
         self.leads = Leads(self._transport, client_id)
+        #: Facts about leads and competitors, shown as columns and filters: signals.save(key, definition, values)
+        self.signals = Signals(self._transport, client_id)
         #: The client's competitors and the steps they go through: competitors.run_step("pricing", ids)
         self.competitors = Competitors(self._transport, client_id)
         #: What crawlfast holds of the client's lead websites: crawlfast.lead_websites(lead_ids)

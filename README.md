@@ -104,6 +104,11 @@ sdk.seo.keywords.list()                # {product, topic_words, markets, google_
 sdk.seo.keywords.import_rows("United Kingdom", "English",
                              [{"keyword": "…", "search_volume": 90, "cpc": 3.1, "competition": 0.4}])   # free
 sdk.seo.offering.get()                 # what the client sells, to whom, in which markets
+
+sdk.seo.search_console.rows(["query", "page"], days=90)   # the client's own site in Google, live
+sdk.seo.search_console.sitemaps()      # with errors and warnings
+sdk.seo.search_console.inspect(url)    # indexed or not, and why
+sdk.seo.search_console.submit_sitemap(url)   # changes the live Search Console; remove_sitemap(url) too
 sdk.seo.offering.put({...})
 ```
 
@@ -128,6 +133,10 @@ sdk.content.export(public_key)         # {site, generated_at, pages: [...]}: eve
 ```
 
 A page that is not published is `AdvertcafeNotFound` (404, never a 5xx): a site can tell "gone" from "down".
+
+`sdk.leads.emails(lead_ids)` reads the addresses saved on leads. `sdk.signals.save(key, definition, values)` saves a fact
+your code works out about leads or competitors; advert.cafe shows it as a column and a yes / no filter (`signals.py`).
+
 `sdk.clients.list()` lists the clients the key's user may work for.
 
 ## The advertcafe command

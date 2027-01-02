@@ -23,6 +23,9 @@ Routes: /api/v1/seo/client/<client_id>/...
     sdk.seo.offering.get()                    # {product, topic_words, markets, …}
     sdk.seo.offering.put({...})
 
+    sdk.seo.search_console.rows(["query", "page"], days=90)   # the client's own site in Google, live
+    sdk.seo.search_console.sitemaps() / .inspect(url) / .submit_sitemap(url) / .remove_sitemap(url)
+
 An audit run matches its actions by `key`: new, still open, fixed (open before, not found now), came back (fixed
 before, found again). Dismissed actions and actions without a key (typed by hand) are never touched by a run.
 """
@@ -115,6 +118,40 @@ class Offering(_SeoPart):
         return self._t.put(f"{self._seo(client)}/offering", {"offering": offering})["offering"]
 
 
+class SearchConsole(Namespace):
+    """The client's own site in Google Search Console, through the Google account connected once in advert.cafe.
+    Google not connected, or no property linked: `AdvertcafeValidationError` with the reason."""
+
+    def _site(self, client: str | None) -> str:
+        return f"/google-search-console/client/{self._client(client)}"
+
+    def property(self, *, client: str | None = None) -> str | None:
+        """`GET …/property`: the property linked to the client ("sc-domain:example.test"), or None."""
+        return self._t.get(f"{self._site(client)}/property")["site_url"]
+
+    def rows(self, dimensions: list[str], *, days: int = 28, client: str | None = None) -> dict:
+        """`GET …/rows`: every row, final days only. ``dimensions``: query, page, date, country, device.
+        Returns {site_url, dimensions, start, end, rows: [{keys, clicks, impressions, ctr, position}]}."""
+        return self._t.get(f"{self._site(client)}/rows", params={"dimensions": ",".join(dimensions), "days": days})
+
+    def sitemaps(self, *, client: str | None = None) -> list[dict]:
+        """`GET …/sitemaps`: [{path, last_submitted, last_downloaded, is_pending, errors, warnings, contents}]."""
+        return self._t.get(f"{self._site(client)}/sitemaps")["sitemaps"]
+
+    def inspect(self, url: str, *, client: str | None = None) -> dict:
+        """`POST …/inspect`: what Google knows of one page: {verdict, coverage_state, google_canonical, …}.
+        Google allows 2,000 a day per site."""
+        return self._t.post(f"{self._site(client)}/inspect", {"url": url})
+
+    def submit_sitemap(self, sitemap_url: str, *, client: str | None = None) -> dict:
+        """`POST …/sitemaps`: send a sitemap to Google, or send it again. Changes the live Search Console."""
+        return self._t.post(f"{self._site(client)}/sitemaps", {"feedpath": sitemap_url})
+
+    def remove_sitemap(self, sitemap_url: str, *, client: str | None = None) -> dict:
+        """`DELETE …/sitemaps`: take a sitemap off. Changes the live Search Console."""
+        return self._t.delete(f"{self._site(client)}/sitemaps", params={"feedpath": sitemap_url})
+
+
 class Seo(Namespace):
     def __init__(self, transport, default_client: str | None = None):
         super().__init__(transport, default_client)
@@ -122,3 +159,4 @@ class Seo(Namespace):
         self.actions = Actions(transport, default_client)
         self.keywords = Keywords(transport, default_client)
         self.offering = Offering(transport, default_client)
+        self.search_console = SearchConsole(transport, default_client)

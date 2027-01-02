@@ -31,6 +31,9 @@
                                  a person's decision stands
     ask_homepage.NODE            Ask about the homepage        separate questions per homepage; each answer an output
     extract_from_pages.EMAILS    Extract emails / phones / logos (also .PHONES, .LOGOS, .CMS, .SOCIALS)   saved pages read, no outputs
+    free_email.LEADS_NODE        Free email (SDK)             a free mailbox (Gmail, Otenet) or the business's own domain; a
+                                 column and a filter on the leads. No AI, costs nothing
+    free_email.COMPETITORS_NODE  Competitor free email (SDK)  the same for competitors, from their contacts
     crawled_in_crawlfast.NODE    Crawled already? (crawlfast)  each lead sorted by what crawlfast has of its website:
                                  whole site, homepage, nothing. Reads only: no switch
     scrape_homepage.NODE         Scrape homepage (SDK)        input only: each lead's homepage asked for once, from

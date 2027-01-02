@@ -16,7 +16,7 @@ from advertcafe_sdk.errors import (
     AdvertcafeValidationError,
 )
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "AdvertcafeApiClient",
